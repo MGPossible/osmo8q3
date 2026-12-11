@@ -69,7 +69,7 @@ Vereinfachtes Schulmodell, keine exakten Messwerte:
 - Glycerin hat einen Reflektionskoeffizienten σ = 0 (permeabel → kein dauerhafter osmotischer Effekt),
   Glucose σ = 1 und Salz σ = 2 (Dissoziation) – osmotisch wirksam.
 - Wird eine Glycerin-Seite per Regler auf 0 gesetzt, „bleibt sie leer“: die Diffusion von der
-  anderen Seite kann nicht nachfließen ( bewusste UX-Entscheidung, damit die Angabe korrekt 0 zeigt).
+  anderen Seite kann nicht nachfließen (bewusste UX-Entscheidung, damit die Angabe korrekt 0 zeigt).
   Ohne Membran gilt diese Sperre nicht – dort mischen sich alle Stoffe frei.
 - Die hydrostatische Wirkung der Säulen ist für gute Sichtbarkeit verstärkt angesetzt.
 - Die Temperatur beschleunigt Bewegung und Flüsse quantitativ.
