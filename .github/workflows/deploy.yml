@@ -1,10 +1,12 @@
-name: Deploy
+# Veröffentlichung als GitHub-Seite über GitHub Actions.
+# WICHTIG für Einsteiger: Installation ohne Lockfile und ohne Cache.
+# kein cache: npm · base: './' · build ohne tsc · Typprüfung/Tests als Warnung.
+
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -17,50 +19,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pruefen:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Repository auschecken
+      - name: Code auschecken
         uses: actions/checkout@v4
-      - name: Node.js einrichten
+
+      - name: Node einrichten
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Nicht blockierend gemäß Einsteiger-Baseline des Skill-Workflow;
-      # Warnungen sind in den Actions-Logs zu kontrollieren (kein bestandener Test bei Rot/Gelb).
-      - name: Modell-Tests
-        run: node --test tests/
+
+      - name: Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+
+      - name: Typprüfung (nur Warnung)
+        run: npm run typecheck
         continue-on-error: true
 
-  build:
-    runs-on: ubuntu-latest
-    needs: pruefen
-    steps:
-      - name: Repository auschecken
-        uses: actions/checkout@v4
-      - name: Pflichtdateien prüfen (blockierend)
-        run: |
-          for f in index.html styles.css model.js app.js; do
-            test -f "$f" || { echo "Fehlt: $f"; exit 1; }
-          done
-      - name: Statische Seite nach dist/ kopieren
-        run: |
-          mkdir dist
-          cp index.html styles.css model.js app.js README.md LICENSE dist/
-      - name: GitHub Pages konfigurieren
+      - name: Tests (nur Warnung)
+        run: npm test
+        continue-on-error: true
+
+      - name: Projekt bauen
+        run: npm run build
+
+      - name: Pages einrichten
         uses: actions/configure-pages@v5
-      - name: Build-Artefakt hochladen
+
+      - name: Build hochladen
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Auf GitHub Pages veröffentlichen
+      - name: Seite veröffentlichen
         id: deployment
         uses: actions/deploy-pages@v4

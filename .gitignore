@@ -2,5 +2,6 @@
 Thumbs.db
 # Editor-/OS-Reste
 .DS_Store
-# CI-Artefakt (wird nur in GitHub Actions erzeugt)
+# Abhängigkeiten und Build-Artefakt (werden nur lokal bzw. in GitHub Actions erzeugt)
+node_modules/
 dist/
