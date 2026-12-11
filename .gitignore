@@ -2,3 +2,5 @@
 Thumbs.db
 # Editor-/OS-Reste
 .DS_Store
+# CI-Artefakt (wird nur in GitHub Actions erzeugt)
+dist/

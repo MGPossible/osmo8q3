@@ -1,79 +1,113 @@
-# 🧪 Diffusion & Osmose – Membran-Simulation
+# Diffusion & Osmose – Membran-Labor
 
-Interaktive Lernsimulation für den Biologie-Unterricht: Zwei Kompartimente, getrennt durch eine
-**Phospholipid-Doppelschicht** (Biomembran). Konzentrationen links und rechts einstellen und live beobachten,
+Interaktive Web-Simulation für den Biologie-Unterricht: Zwei Kompartimente, getrennt durch
+eine semipermeable Biomembran. Lernende stellen Konzentrationen links und rechts ein und
+untersuchen Diffusion (permeables Glycerin), Osmose (impermeable Glucose und Salz) und den
+Weg zum dynamischen Gleichgewicht – inklusive zeitlichem Diagramm, Messwerten und Presets.
 
-- wie **Diffusion** abläuft (z. B. Glycerin gleicht sich aus),
-- wie **Osmose** funktioniert (Wasser fließt zu den osmotisch wirksamen Teilchen, Wasserstände ändern sich),
-- warum manche Stoffe **permeabel** sind (klein, ungeladen: Glycerin) und andere **impermeabel**
-  (groß oder geladen: Glucose, Na⁺, Cl⁻).
+## Veröffentlichung auf GitHub Pages – ohne Terminal
 
-Die Simulation besteht aus **einer einzigen `index.html`** – ohne Frameworks, ohne Build-Schritt,
-ohne externe Abhängigkeiten. Damit eignet sie sich perfekt für **GitHub Pages**.
+1. **Repository anlegen:** Öffne [github.com](https://github.com), wähle „New repository“,
+   gib einen Namen ein und wähle – sofern keine andere Sichtbarkeitsvorgabe besteht – „Public“.
+2. **Dateien hochladen:** Wähle „Add file → Upload files“ und ziehe alle Projektdateien
+   hinein. Lege `.github/workflows/deploy.yml` bei Bedarf separat über
+   „Add file → Create new file“ an. Als Dateinamen exakt `.github/workflows/deploy.yml`
+   eingeben, den vollständigen Dateiinhalt einfügen und „Commit changes“ anklicken.
+3. **GitHub Pages aktivieren:** Öffne „Settings → Pages → Build and deployment → Source“
+   und wähle „GitHub Actions“.
+4. **Veröffentlichung starten:** Öffne „Actions“. Warte, bis der Workflow erfolgreich
+   abgeschlossen ist. Falls kein Lauf gestartet wurde, wähle „Actions → Deploy → Run workflow“.
+5. **Simulation öffnen:** Die Adresse findest du unter „Settings → Pages“. Sie hat häufig
+   die Form `https://BENUTZERNAME.github.io/REPOSITORYNAME/`.
 
-## Features
+Alternativ läuft die Simulation auch komplett offline: `index.html` per Doppelklick öffnen
+(keine Server, keine Abhängigkeiten nötig).
 
-- **Startet mit alles auf 0** – leeres System als Ausgangspunkt für eigene Experimente
-- **Konzentration pro Seite einstellbar** (Regler, 0–300 mM, wird sofort übernommen – auch mitten im Lauf)
-- **Permeable Stoffe:** Wasser (H₂O), Glycerin (C₃H₈O₃) – diffundieren durch die Membran
-- **Impermeable Stoffe:** Glucose (C₆H₁₂O₆) und **Salz (NaCl)** – zusammengefasst als ein Regler,
-  weil NaCl in Na⁺ + Cl⁻ dissoziiert (2 Teilchen pro Formeleinheit, osmotisch doppelt wirksam);
-  Teilchen werden als Ionenpaar (rot/violett) gezeichnet
-- **Membran-Schalter:** Membran einsetzen oder entfernen – ohne Membran entsteht ein freier
-  Diffusionsraum: alle Stoffe mischen sich, die Wasserstände gleichen sich aus (keine Osmose)
-- **Osmose-Dynamik:** Wasserfluss proportional zum osmotischen Gefälle, sichtbare Änderung der Wasserstände,
-  hydrostatischer Ausgleich, Gleichgewichtserkennung
-- **Animierte Teilchen** mit Brownscher Bewegung, Membran mit abprallenden/passierenden Teilchen,
-  Flusspfeil für den Wassernettofluss
-- **Messwertetabelle** (Konzentrationen, effektive Osmolarität, Volumina, Tonicität)
-- **Großes Zeitdiagramm direkt unter der Simulation** (Mitte), wählbar für jeden Stoff oder das Volumen
-- **Presets unter den Reglern** für typische Experimente (Glycerin-Diffusion, Osmose mit Zucker/Salz, isotonisch, Kombination)
-- **Temperatur- und Geschwindigkeitsregler**, Pause/Reset (Leertaste = Pause/Weiter)
-- **Erklärtexte + 5 Übungsaufgaben** für den Unterricht direkt auf der Seite
-- Responsives Layout (Desktop/Tablet/Mobil), deutschsprachige Oberfläche
+## Bedienung
 
-## Sofort ausprobieren
+- **Start/Pause:** Button „⏸ Pause/▶ Weiter“ oder Leertaste.
+- **Zurücksetzen:** „↺ Reset“ (unten oder oben rechts) – stellt alle Reglerwerte als
+  Ausgangszustand wieder her, Zeit und Diagramm beginnen bei 0.
+- **Parameter:** Regler **und** Zahlenfeld je Substanz und Seite (0–300 mM; Komma oder
+  Punkt möglich). Die Temperatur (4–40 °C) beschleunigt Diffusion und erhöht π nach
+  Stokes-Einstein bzw. van ’t Hoff. Der Schalter „Membran“ entfernt die Barriere:
+  freier Diffusionsraum ohne Osmose.
+- **Messwerte:** Tabelle rechts (Konzentrationen, osmotischer Druck π, effektive
+  Osmolarität, Volumina) plus Status-Chips unter dem Tank; alle mit Einheiten.
+- **Diagramm:** Zeitverlauf links/rechts, wählbar je Substanz oder Volumen; Marker per
+  Maus/Touch oder Pfeiltasten (Shift = 10 Schritte).
+- **Presets:** sechs typische Versuchsaufbauten unter den Reglern.
+- **Darstellungsebenen:** Wasserteilchen, gelöste Teilchen, Flusspfeil, Beschriftung –
+  jeder Schalter beeinflusst nur die Ansicht, nie die Physik.
 
-`index.html` einfach im Browser öffnen (Doppelklick) – mehr ist nicht nötig.
+## Wissenschaftliche Grundlagen
 
-## Auf GitHub veröffentlichen (GitHub Pages)
+- **Van ’t Hoff:** π = i·c_osm·R·T (c in mol/m³, R = 8,314 J/(mol·K), T in K).
+  NaCl zählt als i = 2 Teilchen; Glycerin ist osmotisch nicht wirksam (σ = 0), weil es
+  die Membran passiert.
+- **Osmose:** J_v = L_p·A·(Δπ − ρ·g·Δh*); Wasser fließt zur Seite mit dem höheren
+  osmotischen Druck, bis Hydrostatik und Osmose im Gleichgewicht stehen.
+- **Diffusion:** Fluss ∝ Konzentrationsgefälle; Temperaturabhängigkeit nach
+  Stokes-Einstein (D ∝ T/η(T) mit Tabellen-Viskosität für Wasser).
+- **Belegstufen:** etablierte Gleichungen und Konstanten (Theorie), kalibrierte
+  Zeitraffungs- und Skalierungsfaktoren (Modellparameter), Teilchenpunkte als
+  Maßstabsmodell (illustrativ) – siehe `docs/MODELL.md` mit vollständiger Parameter-
+  und Quellentabelle.
 
-1. Neues Repository anlegen (z. B. `diffusion-osmose-simulation`).
-2. Dateien pushen:
-   ```bash
-   git remote add origin https://github.com/DEIN-NAME/diffusion-osmose-simulation.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Im Repo: **Settings → Pages → Source: „Deploy from a branch"**, Branch `main` / Ordner `/ (root)` wählen.
-4. Nach ~1 Minute ist die Simulation unter `https://DEIN-NAME.github.io/diffusion-osmose-simulation/` erreichbar.
+## Modellannahmen und Grenzen
 
-## Didaktischer Einsatz (Sekundarstufe I/II)
+- Membran nur als Barriere mit Stoff-Permeabilität; keine Kanäle, Pumpen, Aquaporine.
+- Hydrostatik didaktisch skaliert (3,7 kPa pro mL Spiegel-Differenz); reale osmotische
+  Drücke entsprächen Zehner-Meter Wassersäule.
+- Deutliche Zeitraffung gegenüber realen Permeabilitäten (didaktisch, nicht messscharf).
+- Senken-Regel: eine per Regler auf 0 gesetzte Glycerin-Seite bleibt leer (UX-Entscheidung).
+- Behältergrenzen 6–180 mL pro Seite preventieren Überlauf/Leerlauf als Modellregeln.
 
-| Phase | Angebot |
-|---|---|
-| Erarbeitung | Erklärtexte („Was ist Diffusion/Osmose?") auf der Seite |
-| Erprobung | Presets + eigene Konzentrationen experimentell ändern |
-| Sicherung | Messwertetabelle + Diagramm dokumentieren, Übungsaufgaben |
+## Technologien
 
-Kernbegriffe, die die Simulation greifbar macht: Konzentrationsgefälle, Brownsche Molekularbewegung,
-semipermeable Membran, Permeabilität (Größe/Polarität/Ladung), Osmolarität, osmotisch wirksame Teilchen,
-Tonicität (isotonisch/hypertonisch/hypotonisch), dynamisches Gleichgewicht.
+Vanilla-JavaScript (ES2020, keine Laufzeit-Abhängigkeiten, kein Framework), HTML, CSS,
+Canvas 2D (Tank/Teilchen), SVG (Diagramm), Node.js ≥ 18 nur für die Modelltests.
+Trennung Physik/Darstellung: `model.js` (rein, ohne DOM) ↔ `app.js` (UI/Rendering).
 
-## Modell & Grenzen
+## Projektstruktur
 
-Vereinfachtes Schulmodell, keine exakten Messwerte:
+```text
+.
+├── .github/workflows/deploy.yml   # GitHub-Pages-Deployment
+├── index.html                     # Aufbau und Didaktik-Inhalte
+├── styles.css                     # Design (dunkles Labor-Theme)
+├── model.js                       # reines Simulationsmodell (Physik)
+├── app.js                         # Steuerung, Canvas, SVG-Diagramm
+├── tests/model.test.mjs           # fachliche Modelltests (node:test)
+├── docs/MODELL.md                 # Gleichungen, Parameterherkunft, Validierung
+├── README.md
+└── LICENSE
+```
 
-- Teilchen als Punkte mit zufälliger Bewegung; keine Kanäle, Pumpen oder Aquaporine
-  (in echten Membranen würde z. B. Wasser über Aquaporine viel schneller fließen).
-- Glycerin hat einen Reflektionskoeffizienten σ = 0 (permeabel → kein dauerhafter osmotischer Effekt),
-  Glucose σ = 1 und Salz σ = 2 (Dissoziation) – osmotisch wirksam.
-- Wird eine Glycerin-Seite per Regler auf 0 gesetzt, „bleibt sie leer“: die Diffusion von der
-  anderen Seite kann nicht nachfließen (bewusste UX-Entscheidung, damit die Angabe korrekt 0 zeigt).
-  Ohne Membran gilt diese Sperre nicht – dort mischen sich alle Stoffe frei.
-- Die hydrostatische Wirkung der Säulen ist für gute Sichtbarkeit verstärkt angesetzt.
-- Die Temperatur beschleunigt Bewegung und Flüsse quantitativ.
+## Fehlerhilfe
 
-## Lizenz
+| Meldung / Problem | Ursache | Lösung |
+|---|---|---|
+| Seite zeigt 404 | Pages-Quelle nicht auf „GitHub Actions“ | Settings → Pages öffnen und Source ändern |
+| Workflow startet nicht | `deploy.yml` liegt nicht exakt unter `.github/workflows/` oder Branch stimmt nicht | Dateipfad/Branch prüfen und Workflow manuell starten |
+| Test-Schritt ist gelb/rot | Nicht blockierender Prüfschritt meldet einen Fehler | Log öffnen; Warnung nicht als bestanden behandeln |
+| Deployment-Job rot | Artefakt-/Pages-Berechtigungen | Pages-Quelle, Repository-Sichtbarkeit (Public) prüfen |
+| Weiße Seite beim Offline-Öffnen | Dateien unvollständig kopiert | alle vier Dateien (index/styles/model/app) im selben Ordner |
+| Seite aktualisiert nicht | Deployment noch nicht abgeschlossen | Actions-Lauf und veröffentlichte URL prüfen |
 
-MIT – siehe [LICENSE](LICENSE).
+## Wissenschaftliche Dokumentation und Quellen
+
+- Modell und Gleichungen: `docs/MODELL.md`
+- Parameterherkunft: `docs/MODELL.md` (Tabelle mit Belegstatus)
+- Validierung: `tests/model.test.mjs` (12 Tests, letzte Ausführung: bestanden)
+- Quellen: CODATA (R), Tabellenwerte Wasser-Viskosität/Dichte (CRC Handbook/IAPWS),
+  Lehrbuchgleichungen (Atkins, <em>Physical Chemistry</em>; Alberts et al.,
+  <em>Molecular Biology of the Cell</em>). Keine eigenen Messdaten.
+
+## Lokale Entwicklung (optional, nur für Personen mit Node.js)
+
+```bash
+node --test tests/    # Modelltests ausführen
+# Seite lokal testen: beliebigen statischen Server nutzen, z. B.
+npx serve .           # oder index.html direkt im Browser öffnen
+```
