@@ -9,7 +9,7 @@
 <style>
 :root{
   --bg:#eef3f8; --panel:#ffffff; --ink:#17324d; --muted:#5b7186;
-  --accent:#1f7fd4; --line:#d7e1ea; --green:#1f9d55; --red:#c0504d;
+  --accent:#1565a8; --line:#d7e1ea; --green:#157a41; --red:#c0504d;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
@@ -34,12 +34,12 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;mi
 button.primary:hover{filter:brightness(1.08)}
 .sidebox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .sidebox h3{margin:0 0 8px}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 92px 58px;gap:6px;align-items:center;margin-bottom:7px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 120px 56px;gap:6px;align-items:center;margin-bottom:7px}
 .srow label{font-size:13.5px;display:flex;align-items:center;gap:6px}
 .srow small{color:var(--muted)}
 .srow output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 auto}
-input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]{width:100%;height:22px;accent-color:var(--accent)}
 .simctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .speeds{display:inline-flex;gap:4px}
 .speeds button{padding:6px 9px}
@@ -347,7 +347,8 @@ function stepODE(dt){
   state.Jw = dt > 0 ? dVt / dt : 0;                     // >0 = Fluss von links nach rechts
 
   // Glycerin diffundiert (beide Richtungen, netto nach dem Gefälle)
-  const dG = G_GLY * tf * (cL.glycerol - cR.glycerol) * dt;
+  // (c in mM -> /1000 für mmol/mL, damit G_GLY als mL/s wirkt)
+  const dG = G_GLY * tf * (cL.glycerol - cR.glycerol) * dt / 1000;
   state.n.L.glycerol = Math.max(0, state.n.L.glycerol - dG);
   state.n.R.glycerol += dG;
 
@@ -656,8 +657,11 @@ function updateReadout(){
   const eL = effOsm('L'), eR = effOsm('R');
   let ton;
   if (Math.abs(eL - eR) < 3) ton = 'Beide Seiten sind zueinander isotonisch wirksam (gleiche Osmolarität durch impermeable Teilchen).';
-  else ton = (eL > eR ? 'Links' : 'Rechts') + ' ist hypertonic zu ' + (eL > eR ? 'rechts' : 'links') +
-             ' – Wasser wird netto dorthin fließen.';
+  else {
+    const hi = eL > eR ? 'Links' : 'Rechts', lo = eL > eR ? 'rechts' : 'links';
+    if (Math.abs(state.Jw) > 0.05) ton = hi + ' ist hypertonic zu ' + lo + ' – Wasser fließt netto dorthin.';
+    else ton = hi + ' ist hypertonic zu ' + lo + ', aber der höhere Wasserstand auf dieser Seite (hydrostatischer Druck) gleicht den osmotischen Sog gerade aus – deshalb herrscht Gleichgewicht.';
+  }
   $('#tonicity').textContent = ton;
 }
 function updateChips(){
