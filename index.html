@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Interaktive Lernsimulation: Diffusion und Osmose an einer Biomembran. Konzentrationen links und rechts einstellen, permeable (Glycerin) und impermeable Stoffe (Glucose, Ionen) untersuchen, Wasserfluss und Gleichgewicht live beobachten.">
+<title>Diffusion &amp; Osmose – Membran-Simulation</title>
+<style>
+:root{
+  --bg:#eef3f8; --panel:#ffffff; --ink:#17324d; --muted:#5b7186;
+  --accent:#1f7fd4; --line:#d7e1ea; --green:#1f9d55; --red:#c0504d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{padding:22px 24px 6px;max-width:1500px;margin:0 auto}
+h1{margin:0 0 6px;font-size:26px}
+.sub{color:var(--muted);margin:0;max-width:960px}
+main{display:grid;grid-template-columns:330px minmax(0,1fr) 370px;gap:16px;padding:16px 24px 28px;max-width:1500px;margin:0 auto;align-items:start}
+@media(max-width:1280px){main{grid-template-columns:320px minmax(0,1fr)}#panel-data{grid-column:1/-1}}
+@media(max-width:880px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(23,50,77,.06)}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
+.mt{margin-top:20px}
+.hilfe{background:#f4f8fc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.hilfe summary{cursor:pointer;font-weight:600}
+.hilfe ol{margin:8px 0 4px;padding-left:20px;font-size:13.5px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:96px}
+button.primary:hover{filter:brightness(1.08)}
+.sidebox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.sidebox h3{margin:0 0 8px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 92px 58px;gap:6px;align-items:center;margin-bottom:7px}
+.srow label{font-size:13.5px;display:flex;align-items:center;gap:6px}
+.srow small{color:var(--muted)}
+.srow output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.simctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.speeds{display:inline-flex;gap:4px}
+.speeds button{padding:6px 9px}
+.temprow{display:grid;grid-template-columns:auto 1fr 56px;gap:8px;align-items:center;width:100%;margin-top:8px;font-size:13.5px}
+.temprow output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.leg{list-style:none;margin:0;padding:0;font-size:13.5px}
+.leg li{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff}
+.badge.perm{background:var(--green)}
+.badge.imperm{background:var(--red)}
+.canvas-wrap{width:100%;display:flex;justify-content:center}
+canvas#sim{max-width:100%;height:auto;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#f2f7fc;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip.ok{background:#e8f6ee;border-color:#bfe3cd;color:#14683a}
+#feedback{min-height:46px;background:#f6f9fd;border-left:4px solid var(--accent);border-radius:8px;padding:9px 12px;margin:10px 0 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:600;background:#f8fafc}
+.ton{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.csubs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.csubs button{padding:5px 10px;font-size:13px}
+canvas#chart{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+details.info{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#fcfdfe}
+details.info summary{cursor:pointer;font-weight:600;font-size:14px}
+details.info p,details.info ul{font-size:13.5px;color:#33475c}
+details.info ul{padding-left:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Diffusion &amp; Osmose – Membran-Simulation</h1>
+  <p class="sub">Erkunde, wie Teilchen durch eine Biomembran wandern: Stelle links und rechts Konzentrationen ein und beobachte
+  Diffusion (glycerin), osmotischen Wasserfluss und den Weg zum Gleichgewicht. Gedacht als Lernplattform für Biologie-Unterricht
+  (Sekundarstufe I/II) und lässt sich ohne Installation auf GitHub Pages hosten.</p>
+</header>
+
+<main>
+  <!-- ================= Steuerung ================= -->
+  <section class="panel" id="panel-controls" aria-label="Steuerung">
+    <h2>1 · Einstellungen</h2>
+    <details class="hilfe" open>
+      <summary>Kurzanleitung</summary>
+      <ol>
+        <li>Wähle ein Preset oder stelle die Konzentrationen mit den Reglern ein (Werte werden sofort übernommen).</li>
+        <li>Beobachte die Teilchen im Tank: wer passiert die Membran, wer wird abgeprallt?</li>
+        <li>Vergleiche Messwerte und Diagramm – ändere etwas und schaue neu.</li>
+      </ol>
+    </details>
+
+    <h3>Presets</h3>
+    <div class="presets">
+      <button type="button" data-preset="gly">🟢 Glycerin-Diffusion</button>
+      <button type="button" data-preset="ose">💧 Osmose (Zucker)</button>
+      <button type="button" data-preset="salz">🧂 Osmose (Salz)</button>
+      <button type="button" data-preset="iso">⚖️ Isotonisch</button>
+      <button type="button" data-preset="mix">🎯 Kombination</button>
+      <button type="button" data-preset="zero">🚫 Alles auf 0</button>
+    </div>
+
+    <div class="sidebox">
+      <h3>Links (Kompartiment A)</h3>
+      <div class="srow">
+        <label for="sl-glycerol-L"><span class="dot" style="background:#1f9d55"></span>Glycerin <small>C₃H₈O₃</small></label>
+        <input type="range" id="sl-glycerol-L" data-sub="glycerol" data-side="L" min="0" max="300" step="5" value="150" aria-label="Glycerin-Konzentration links in Millimol pro Liter">
+        <output id="out-glycerol-L">150 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-glucose-L"><span class="dot" style="background:#e07b18"></span>Glucose <small>C₆H₁₂O₆</small></label>
+        <input type="range" id="sl-glucose-L" data-sub="glucose" data-side="L" min="0" max="300" step="5" value="0" aria-label="Glucose-Konzentration links in Millimol pro Liter">
+        <output id="out-glucose-L">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-na-L"><span class="dot" style="background:#d43d3d"></span>Natrium <small>Na⁺</small></label>
+        <input type="range" id="sl-na-L" data-sub="na" data-side="L" min="0" max="300" step="5" value="0" aria-label="Natrium-Ionen-Konzentration links in Millimol pro Liter">
+        <output id="out-na-L">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-cl-L"><span class="dot" style="background:#7b4fd0"></span>Chlorid <small>Cl⁻</small></label>
+        <input type="range" id="sl-cl-L" data-sub="cl" data-side="L" min="0" max="300" step="5" value="0" aria-label="Chlorid-Ionen-Konzentration links in Millimol pro Liter">
+        <output id="out-cl-L">0 mM</output>
+      </div>
+    </div>
+
+    <div class="sidebox">
+      <h3>Rechts (Kompartiment B)</h3>
+      <div class="srow">
+        <label for="sl-glycerol-R"><span class="dot" style="background:#1f9d55"></span>Glycerin <small>C₃H₈O₃</small></label>
+        <input type="range" id="sl-glycerol-R" data-sub="glycerol" data-side="R" min="0" max="300" step="5" value="0" aria-label="Glycerin-Konzentration rechts in Millimol pro Liter">
+        <output id="out-glycerol-R">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-glucose-R"><span class="dot" style="background:#e07b18"></span>Glucose <small>C₆H₁₂O₆</small></label>
+        <input type="range" id="sl-glucose-R" data-sub="glucose" data-side="R" min="0" max="300" step="5" value="200" aria-label="Glucose-Konzentration rechts in Millimol pro Liter">
+        <output id="out-glucose-R">200 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-na-R"><span class="dot" style="background:#d43d3d"></span>Natrium <small>Na⁺</small></label>
+        <input type="range" id="sl-na-R" data-sub="na" data-side="R" min="0" max="300" step="5" value="0" aria-label="Natrium-Ionen-Konzentration rechts in Millimol pro Liter">
+        <output id="out-na-R">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-cl-R"><span class="dot" style="background:#7b4fd0"></span>Chlorid <small>Cl⁻</small></label>
+        <input type="range" id="sl-cl-R" data-sub="cl" data-side="R" min="0" max="300" step="5" value="0" aria-label="Chlorid-Ionen-Konzentration rechts in Millimol pro Liter">
+        <output id="out-cl-R">0 mM</output>
+      </div>
+    </div>
+
+    <h3>Simulation</h3>
+    <div class="simctl">
+      <button type="button" id="btn-play" class="primary" aria-pressed="false">⏸ Pause</button>
+      <button type="button" id="btn-reset">↺ Reset</button>
+      <span class="speeds" role="group" aria-label="Simulationsgeschwindigkeit">
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="1" class="active">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="4">4×</button>
+      </span>
+      <span class="temprow">
+        <label for="sl-temp">🌡 Temperatur</label>
+        <input type="range" id="sl-temp" min="4" max="40" step="1" value="22" aria-label="Temperatur in Grad Celsius">
+        <output id="out-temp">22 °C</output>
+      </span>
+    </div>
+
+    <h3>Legende</h3>
+    <ul class="leg">
+      <li><span class="dot" style="background:#5aa9e8"></span> Wasser (H₂O) <span class="badge perm">permeabel</span></li>
+      <li><span class="dot" style="background:#1f9d55"></span> Glycerin <span class="badge perm">permeabel</span></li>
+      <li><span class="dot" style="background:#e07b18"></span> Glucose (Zucker) <span class="badge imperm">impermeabel</span></li>
+      <li><span class="dot" style="background:#d43d3d"></span> Na⁺ <span class="badge imperm">impermeabel</span></li>
+      <li><span class="dot" style="background:#7b4fd0"></span> Cl⁻ <span class="badge imperm">impermeabel</span></li>
+    </ul>
+  </section>
+
+  <!-- ================= Bühne ================= -->
+  <section class="panel" id="panel-stage" aria-label="Simulation">
+    <div class="canvas-wrap">
+      <canvas id="sim" width="900" height="520" role="img"
+        aria-label="Tank mit zwei Kompartimenten, getrennt durch eine Phospholipid-Doppelschicht. Teilchen bewegen sich zufällig; Wasser und Glycerin können die Membran passieren, Glucose und Ionen werden abgeprallt. Die Wasserstände ändern sich durch Osmose."></canvas>
+    </div>
+    <div id="chips" class="chips"></div>
+    <p id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- ================= Daten & Erklärung ================= -->
+  <section class="panel" id="panel-data" aria-label="Messwerte und Erklärungen">
+    <h2>2 · Messwerte</h2>
+    <table aria-label="Aktuelle Konzentrationen beider Kompartimente">
+      <thead>
+        <tr><th>Stoff</th><th class="num">Links</th><th class="num">Rechts</th><th>Permeabel?</th></tr>
+      </thead>
+      <tbody id="readout-body"></tbody>
+    </table>
+    <p id="tonicity" class="ton"></p>
+
+    <h2 class="mt">3 · Diagramm</h2>
+    <div class="csubs" role="group" aria-label="Auswahl für das Diagramm">
+      <button type="button" data-csub="glycerol" class="active">Glycerin</button>
+      <button type="button" data-csub="glucose">Glucose</button>
+      <button type="button" data-csub="na">Na⁺</button>
+      <button type="button" data-csub="cl">Cl⁻</button>
+      <button type="button" data-csub="dv">Volumen / Wasserstand</button>
+    </div>
+    <canvas id="chart" width="620" height="230" role="img" aria-label="Zeitverlauf der Konzentrationen beider Kompartimente"></canvas>
+
+    <h2 class="mt">4 · Hintergrund &amp; Übungen</h2>
+    <details class="info">
+      <summary>Was ist Diffusion?</summary>
+      <p>Alle Teilchen in einer Flüssigkeit besitzen durch die Wärme stets zufällige Bewegungsenergie (Brownsche Molekularbewegung).
+      Verteilen sich Teilchen ungleichmäßig, ergibt sich daraus rein statistisch ein <strong>Nettotransport vom Bereich hoher
+      Konzentration zum Bereich niedriger Konzentration</strong> – die Diffusion. Solange ein Gefälle besteht, fließen Teilchen
+      netto nach; wenn die
+      Konzentration überall gleich ist, bleibt ein <strong>dynamisches Gleichgewicht</strong>: Die Bewegung hört nicht auf, aber es
+      gibt keinen Nettofluss mehr. Im Tank siehst du das am Glycerin: Es passiert die Membran in beide Richtungen, bis links und
+      rechts gleich viele Teilchen pro Volumen unterwegs sind.</p>
+    </details>
+    <details class="info">
+      <summary>Was ist Osmose?</summary>
+      <p>Ist eine Membran nur für Teile des Lösungsmittels durchlässig (semipermeabel), nennt man den Nettofluss von
+      Wasser durch die Membran <strong>Osmose</strong>. Wassermoleküle wandern dabei bevorzugt dorthin, wo mehr <em>nicht</em>
+      durchlässige gelöste Teilchen sind – sie „verdünnen“ die konzentrierte Seite. In dieser Simulation steigen und fallen
+      die Wasserstände der beiden Kompartimente sichtbar, damit man die Osmose direkt beobachten kann.
+      Die Osmose hört erst auf, wenn der osmotische Gradient durch den hydrostatischen Druck (Spiegelhöhenunterschied)
+      ausgeglichen ist oder sich die Konzentrationen annähern.</p>
+    </details>
+    <details class="info">
+      <summary>Warum sind manche Stoffe permeabel, andere nicht?</summary>
+      <p>Über die Phospholipid-Doppelschicht entscheiden <strong>Größe, Polarität und Ladung</strong>:</p>
+      <ul>
+        <li><strong>Klein und ungeladen</strong> (z. B. Glycerin, O₂, CO₂) passen zwischen die Lipide und diffundieren vergleichsweise schnell durch.</li>
+        <li><strong>Große polare Moleküle</strong> (z. B. Glucose) brauchen Transporter (z. B. GLUT-Proteine).</li>
+        <li><strong>Ionen</strong> (Na⁺, K⁺, Cl⁻) sind geladen und wassermantelt – sie werden von der Lipidschicht strikt abgewiesen und
+        brauchen Ionenkanäle oder Pumpen.</li>
+        <li>Auch <strong>Wasser</strong> diffundiert allein nur langsam durch die Membran; in echten Zellen beschleunigen
+        <strong>Aquaporine</strong> den Fluss enorm.</li>
+      </ul>
+    </details>
+    <details class="info">
+      <summary>Osmolarität &amp; Tonicität</summary>
+      <p>Die <strong>Osmolarität</strong> zählt alle gelösten Teilchen pro Volumen. Osmotisch wirksam sind nur Teilchen, die die
+      Membran <em>nicht</em> passieren können (Permeabilität → Reflektionskoeffizient σ). Deshalb ist z. B. Glycerin zwar gelöst,
+      baut aber keinen dauerhaften osmotischen Gradienten auf. Außerdem gilt: 1 mol NaCl zerfällt in Na⁺ und Cl⁻ – zwei Teilchen
+      statt einem! Deshalb ist eine 150-mM-NaCl-Lösung osmotisch etwa so wirksam wie 300-mM-Zucker. Blut/Zellen gelten als
+      <em>isotonisch</em> bei ca. 300 mOsm: Eine Zelle in destilliertem Wasser nimmt Wasser auf und kann platzen
+      (Hämolysse), in konzentrierter Salzlösung verliert sie Wasser und schrumpft. Pflanzenzellen halten dank Zellwand dem Innendruck
+      stand (Turgor).</p>
+    </details>
+    <details class="info">
+      <summary>Übungsaufgaben für den Unterricht</summary>
+      <ul>
+        <li><strong>Aufgabe 1:</strong> Starte „Glycerin-Diffusion“. Beschreibe in eigene Worten, was mit den Konzentrationen und
+        mit dem Wasserstand passiert. Warum bleibt der Spiegel gleich?</li>
+        <li><strong>Aufgabe 2:</strong> Starte „Osmose (Zucker)“. Welcher Spiegel steigt? Erkläre die Richtung mit den Begriffen
+        osmotisch wirksam, Wasserpotenzial bzw. Konzentrationsgefälle.</li>
+        <li><strong>Aufgabe 3:</strong> Vergleiche die Presets „Osmose (Zucker)“ und „Osmose (Salz)“. Warum wirkt Salz pro
+        Molekül stärker? (Hinweis: Dissoziation!)</li>
+        <li><strong>Aufgabe 4:</strong> Starte „Isotonisch“ und gib dann während des Laufs auf einer Seite Glucose dazu.
+        Beschreibe die Kette: Konzentration → Osmolarität → Wasserfluss → Spiegel.</li>
+        <li><strong>Aufgabe 5 (Challenge):</strong> Erzeuge einen Zustand mit unterschiedlichen Spiegeln, bei dem Glycerin trotzdem
+        links und rechts gleich verteilt ist. Erkläre, warum das physikalisch möglich ist.</li>
+      </ul>
+    </details>
+    <details class="info">
+      <summary>Modell &amp; Vereinfachungen</summary>
+      <p>Diese Simulation ist ein vereinfachtes Schulmodell: Die Teilchen werden als Punkte mit zufälliger Bewegung dargestellt;
+      die Membran ist eine starre Lipid-Doppelschicht ohne Kanäle oder Pumpen. Die Temperatur beschleunigt Bewegung und Flüsse
+      quantitativ, die hydrostatische Wirkung der Säulen ist für gute Sichtbarkeit verstärkt angesetzt. Die Werte sind daher
+      nicht als exakte Messwerte zu verstehen, sondern dienen dem Verständnis der Zusammenhänge.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  Vereinfachtes Lernmodell – keine exakten physikalischen Größen. · Datei: <code>index.html</code> (single file, keine Abhängigkeiten) · Ideal für GitHub Pages.
+</footer>
+
+<script>
+'use strict';
+/* ============================================================
+   Diffusion & Osmose – Membran-Simulation
+   Ein Becken, zwei Kompartimente, eine Phospholipid-Membran.
+   - Glycerin (permeabel) diffundiert durch die Membran.
+   - Glucose, Na+, Cl- (impermeabel) werden abgeprallt.
+   - Wasser folgt den osmotisch wirksamen Teilchen (Osmose):
+     die Wasserstände beider Seiten ändern sich.
+   ============================================================ */
+
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmt0 = v => v.toLocaleString('de-DE', {maximumFractionDigits: 0});
+
+/* ---------------- Teilchen-Sorten ---------------- */
+const SUBS = [
+  {id:'glycerol', name:'Glycerin',  formel:'C₃H₈O₃',  permeabel:true,  sigma:0, farbe:'#1f9d55', r:5,   max:150},
+  {id:'glucose',  name:'Glucose',   formel:'C₆H₁₂O₆', permeabel:false, sigma:1, farbe:'#e07b18', r:6.5, max:150},
+  {id:'na',       name:'Natrium',   formel:'Na⁺',     permeabel:false, sigma:1, farbe:'#d43d3d', r:4,   max:150, laed:'+'},
+  {id:'cl',       name:'Chlorid',   formel:'Cl⁻',     permeabel:false, sigma:1, farbe:'#7b4fd0', r:4,   max:150, laed:'−'}
+];
+const SUB_BY_ID = {};
+SUBS.forEach(s => SUB_BY_ID[s.id] = s);
+
+/* ---------------- Geometrie & Modell-Konstanten ---------------- */
+const TANK = {x0:46, x1:854, y0:64, y1:470, mx:450, hs:9}; // mx = Membran-Mitte, hs = halbe Membranbreite
+const V0 = 90, VMAX = 180, VMIN = 6;      // Volumina in mL (Start / Maximum / Minimum)
+const LP_A = 0.015;                        // Wasserfluss: mL/s pro mM Antriebskraft
+const G_GLY = 3.0;                         // Glycerin-Permeabilität (mL/s)
+const HYDRO = 1.5;                         //hydrostatische Gegenkraft: mM pro mL Spiegel-Differenz (für gute Sichtbarkeit verstärkt)
+const P_CROSS = 0.35;                      // Glycerin: Durchgangswahrscheinlichkeit pro Membrankontakt
+
+/* ---------------- Zustand ---------------- */
+const state = {
+  t: 0, running: true, geschw: 1, tempC: 22,
+  V: {L: V0, R: V0},                 // Volumina [mL]
+  n: {L: {}, R: {}},                 // Stoffmengen [mmol] je Substanz
+  parts: {L: {}, R: {}},             // dargestellte Teilchen
+  water: {L: [], R: []},             // Wasser-Teilchen
+  chart: [], chartSub: 'glycerol',
+  Jw: 0, waterAcc: 0
+};
+
+function conc(side, id){ return state.n[side][id] * 1000 / state.V[side]; }        // mM
+function effOsm(side){ let s = 0; for (const sub of SUBS) s += sub.sigma * conc(side, sub.id); return s; }
+function surfaceY(side){ return TANK.y1 - (state.V[side] / VMAX) * (TANK.y1 - TANK.y0); }
+function tempFactor(){ return 0.55 + state.tempC / 36; }
+
+/* ---------------- Physik (ODE) ---------------- */
+function stepODE(dt){
+  const tf = tempFactor();
+  const cL = {}, cR = {};
+  for (const s of SUBS){ cL[s.id] = conc('L', s.id); cR[s.id] = conc('R', s.id); }
+
+  // Osmotischer Antrieb: Wasser fließt zur Seite mit mehr nicht-permeablen Teilchen,
+  // dem entgegen wirkt der hydrostatische Druck aus dem Spiegelhöhenunterschied.
+  const dEff = (cR.glucose + cR.na + cR.cl) - (cL.glucose + cL.na + cL.cl);
+  const dV   = state.V.R - state.V.L;
+  const drive = dEff - HYDRO * dV;
+  let dVt = LP_A * tf * drive * dt;
+  if (state.V.R + dVt > VMAX) dVt = VMAX - state.V.R;   // Überlauf verhindern
+  if (state.V.L - dVt < VMIN) dVt = VMIN - state.V.L;   // Mindestvolumen
+  state.V.L -= dVt; state.V.R += dVt;
+  state.Jw = dt > 0 ? dVt / dt : 0;                     // >0 = Fluss von links nach rechts
+
+  // Glycerin diffundiert (beide Richtungen, netto nach dem Gefälle)
+  const dG = G_GLY * tf * (cL.glycerol - cR.glycerol) * dt;
+  state.n.L.glycerol = Math.max(0, state.n.L.glycerol - dG);
+  state.n.R.glycerol += dG;
+
+  state.t += dt;
+}
+
+/* ---------------- Teilchen ---------------- */
+function sideRect(side){
+  const surf = surfaceY(side);
+  return {
+    xMin: side === 'L' ? TANK.x0 + 3 : TANK.mx + TANK.hs + 3,
+    xMax: side === 'L' ? TANK.mx - TANK.hs - 3 : TANK.x1 - 3,
+    yMin: surf + 3,
+    yMax: TANK.y1 - 3
+  };
+}
+function spawn(side, subId){
+  const r = sideRect(side);
+  const sub = subId ? SUB_BY_ID[subId] : null;
+  const sp = sub ? 22 : 16;
+  return {
+    x: r.xMin + Math.random() * Math.max(1, r.xMax - r.xMin),
+    y: r.yMin + Math.random() * Math.max(1, r.yMax - r.yMin),
+    vx: (Math.random() * 2 - 1) * sp,
+    vy: (Math.random() * 2 - 1) * sp,
+    flash: 0
+  };
+}
+function crossMembrane(p, from, to, subId){
+  const arr = state.parts[from][subId];
+  const i = arr.indexOf(p);
+  if (i >= 0) arr.splice(i, 1);
+  const rTo = sideRect(to);
+  p.x = to === 'R' ? TANK.mx + TANK.hs + 5 : TANK.mx - TANK.hs - 5;
+  p.y = clamp(p.y, rTo.yMin, Math.max(rTo.yMin, rTo.yMax));
+  p.vx = (to === 'R' ? 1 : -1) * Math.abs(p.vx || 15);
+  p.flash = 0.7;
+  state.parts[to][subId].push(p);
+}
+function moveParticle(p, side, subId, rect, dt, tf){
+  p.x += p.vx * dt * tf * 3;
+  p.y += p.vy * dt * tf * 3;
+  if (p.flash > 0) p.flash -= dt;
+  if (p.x < rect.xMin){ p.x = rect.xMin; p.vx = Math.abs(p.vx); }
+  else if (p.x > rect.xMax){
+    const sub = subId ? SUB_BY_ID[subId] : null;
+    if (sub && sub.permeabel && Math.random() < P_CROSS){ crossMembrane(p, side, side === 'L' ? 'R' : 'L', subId); return; }
+    p.x = rect.xMax; p.vx = -Math.abs(p.vx);
+  }
+  if (p.y < rect.yMin){ p.y = rect.yMin; p.vy = Math.abs(p.vy); }
+  else if (p.y > rect.yMax){ p.y = rect.yMax; p.vy = -Math.abs(p.vy); }
+  if (Math.random() < 0.02){ // leichte Richtungsänderung = Brownsche Bewegung
+    const a = Math.random() * Math.PI * 2, sp = Math.hypot(p.vx, p.vy) || 18;
+    p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+  }
+}
+function transferWater(){
+  if (Math.abs(state.Jw) < 1e-9) return;
+  const from = state.Jw > 0 ? 'L' : 'R', to = state.Jw > 0 ? 'R' : 'L';
+  const src = state.water[from];
+  if (!src.length) return;
+  let bi = 0, bd = Infinity;
+  for (let k = 0; k < 8; k++){ // zufällig eines in der Membran-nähe wählen
+    const i = Math.floor(Math.random() * src.length);
+    const d = Math.abs(src[i].x - TANK.mx);
+    if (d < bd){ bd = d; bi = i; }
+  }
+  const p = src.splice(bi, 1)[0];
+  const rTo = sideRect(to);
+  p.x = to === 'R' ? TANK.mx + TANK.hs + 4 : TANK.mx - TANK.hs - 4;
+  p.y = rTo.yMin + Math.random() * Math.max(1, rTo.yMax - rTo.yMin);
+  p.vx = (to === 'R' ? 1 : -1) * (10 + Math.random() * 18);
+  p.flash = 0.6;
+  state.water[to].push(p);
+}
+function updateParticles(dt){
+  const tf = tempFactor();
+  for (const side of ['L', 'R']){
+    const rect = sideRect(side);
+    for (const sub of SUBS){
+      const arr = state.parts[side][sub.id];
+      const target = Math.min(Math.round(conc(side, sub.id) * 0.45), sub.max);
+      let add = 0;
+      while (arr.length < target && add < 3){ arr.push(spawn(side, sub.id)); add++; }
+      if (arr.length > target) arr.splice(0, Math.min(3, arr.length - target));
+      for (const p of arr) moveParticle(p, side, sub.id, rect, dt, tf);
+    }
+    const warr = state.water[side];
+    const wtarget = clamp(Math.round(state.V[side]), 6, 130);
+    let add = 0;
+    while (warr.length < wtarget && add < 4){ warr.push(spawn(side, null)); add++; }
+    if (warr.length > wtarget) warr.splice(0, Math.min(4, warr.length - wtarget));
+    for (const p of warr) moveParticle(p, side, null, rect, dt, tf * 0.7);
+  }
+  // Sichtbarer Wasserfluss entsprechend der berechneten Osmose-Rate
+  state.waterAcc += Math.abs(state.Jw) * 5.5 * dt;
+  while (state.waterAcc >= 1){ state.waterAcc -= 1; transferWater(); }
+}
+
+/* ---------------- Zeichnen: Tank ---------------- */
+const cv = $('#sim'), ctx = cv.getContext('2d');
+const chartCv = $('#chart'), cctx = chartCv.getContext('2d');
+
+function fitCanvas(canvas, cssW, cssH){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+  canvas.style.width = cssW + 'px'; canvas.style.maxWidth = '100%';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function drawMembrane(){
+  const {mx, hs, y0, y1} = TANK;
+  ctx.fillStyle = 'rgba(224,120,140,0.10)';
+  ctx.fillRect(mx - hs - 4, y0 - 10, (hs + 4) * 2, y1 - y0 + 10);
+  ctx.strokeStyle = '#d9a437'; ctx.lineWidth = 2; ctx.fillStyle = '#e0788c';
+  for (let y = y0 - 4; y <= y1; y += 11){
+    ctx.beginPath(); ctx.moveTo(mx - 5.5, y); ctx.lineTo(mx - 1.5, y + 2.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx - 7, y, 4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(mx + 5.5, y); ctx.lineTo(mx + 1.5, y + 2.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx + 7, y, 4, 0, 7); ctx.fill();
+  }
+}
+function drawSideParticles(side){
+  ctx.fillStyle = 'rgba(90,169,232,0.35)';
+  for (const p of state.water[side]){ ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); }
+  for (const sub of SUBS){
+    const arr = state.parts[side][sub.id];
+    for (const p of arr){
+      if (p.flash > 0){
+        ctx.globalAlpha = clamp(p.flash, 0, 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(p.x, p.y, sub.r + 3, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = sub.farbe;
+      ctx.beginPath(); ctx.arc(p.x, p.y, sub.r, 0, 7); ctx.fill();
+      if (sub.id === 'glucose'){
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, sub.r - 2, 0, 7); ctx.stroke();
+      }
+      if (sub.laed){
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sub.laed, p.x, p.y + 0.5);
+      }
+    }
+  }
+}
+function drawFlowArrow(){
+  if (Math.abs(state.Jw) < 0.03) return;
+  const dir = state.Jw > 0 ? 1 : -1;
+  const yMid = clamp((surfaceY('L') + surfaceY('R')) / 2, TANK.y0 + 30, TANK.y1 - 30);
+  const len = 18 + Math.min(46, Math.abs(state.Jw) * 10);
+  const x2 = TANK.mx + dir * (len / 2 + 6), x1 = TANK.mx - dir * (len / 2 + 6);
+  ctx.strokeStyle = 'rgba(21,101,192,0.9)'; ctx.fillStyle = 'rgba(21,101,192,0.9)';
+  ctx.lineWidth = 2.5 + Math.min(3, Math.abs(state.Jw));
+  ctx.beginPath(); ctx.moveTo(x1, yMid); ctx.lineTo(x2, yMid); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2 + dir * 8, yMid); ctx.lineTo(x2 - dir * 2, yMid - 5); ctx.lineTo(x2 - dir * 2, yMid + 5);
+  ctx.closePath(); ctx.fill();
+  ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('H₂O', TANK.mx, yMid - 8);
+}
+function drawLabels(){
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#17324d'; ctx.textAlign = 'center';
+  ctx.fillText('Kompartiment A – links', (TANK.x0 + TANK.mx) / 2, 28);
+  ctx.fillText('Kompartiment B – rechts', (TANK.mx + TANK.x1) / 2, 28);
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#5b7186';
+  ctx.fillText(fmt0(effOsm('L')) + ' mOsm osmotisch wirksam', (TANK.x0 + TANK.mx) / 2, 46);
+  ctx.fillText(fmt0(effOsm('R')) + ' mOsm osmotisch wirksam', (TANK.mx + TANK.x1) / 2, 46);
+  // Volumen-Anzeigen an den Spiegeln
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#2c5d8f';
+  const sL = surfaceY('L'), sR = surfaceY('R');
+  ctx.textAlign = 'left';  ctx.fillText(fmt0(state.V.L) + ' mL', TANK.x0 + 8, sL - 6);
+  ctx.textAlign = 'right'; ctx.fillText(fmt0(state.V.R) + ' mL', TANK.x1 - 8, sR - 6);
+}
+function drawAll(){
+  ctx.clearRect(0, 0, 900, 520);
+  ctx.fillStyle = '#fbfdff';
+  ctx.fillRect(TANK.x0, TANK.y0, TANK.x1 - TANK.x0, TANK.y1 - TANK.y0);
+  // Flüssigkeit
+  for (const side of ['L', 'R']){
+    const surf = surfaceY(side);
+    const x = side === 'L' ? TANK.x0 : TANK.mx + TANK.hs;
+    const w = side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs);
+    const g = ctx.createLinearGradient(0, surf, 0, TANK.y1);
+    g.addColorStop(0, 'rgba(64,156,235,0.30)');
+    g.addColorStop(1, 'rgba(64,156,235,0.10)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, surf, w, TANK.y1 - surf);
+    ctx.strokeStyle = 'rgba(30,110,190,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, surf); ctx.lineTo(x + w, surf); ctx.stroke();
+  }
+  drawMembrane();
+  // Teilchen (geclippt auf die Flüssigkeitsspalte der jeweiligen Seite)
+  for (const side of ['L', 'R']){
+    const surf = surfaceY(side);
+    const x = side === 'L' ? TANK.x0 : TANK.mx + TANK.hs;
+    const w = side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, surf, w, TANK.y1 - surf); ctx.clip();
+    drawSideParticles(side);
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#27455f'; ctx.lineWidth = 3;
+  ctx.strokeRect(TANK.x0, TANK.y0, TANK.x1 - TANK.x0, TANK.y1 - TANK.y0);
+  drawFlowArrow();
+  drawLabels();
+}
+
+/* ---------------- Diagramm ---------------- */
+function pushSample(){
+  const c = {};
+  for (const s of SUBS) c[s.id] = [conc('L', s.id), conc('R', s.id)];
+  state.chart.push({t: state.t, c, vL: state.V.L, vR: state.V.R});
+  if (state.chart.length > 520) state.chart.shift();
+}
+function drawChart(){
+  const W = 620, H = 230;
+  cctx.clearRect(0, 0, W, H);
+  const m = {l: 48, r: 12, t: 16, b: 26};
+  const data = state.chart;
+  if (data.length < 2){
+    cctx.fillStyle = '#8aa0b4'; cctx.font = '13px sans-serif';
+    cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+    cctx.fillText('Sammle Daten – die Kurve erscheint gleich …', W / 2, H / 2);
+    return;
+  }
+  let series, yLab;
+  if (state.chartSub === 'dv'){
+    series = [
+      {label: 'Volumen links',  color: '#1f7fd4', dash: false, get: d => d.vL},
+      {label: 'Volumen rechts', color: '#e07b18', dash: true,  get: d => d.vR}
+    ];
+    yLab = 'Volumen (mL)';
+  } else {
+    const sub = SUB_BY_ID[state.chartSub];
+    series = [
+      {label: 'links',  color: sub.farbe, dash: false, get: d => d.c[state.chartSub][0]},
+      {label: 'rechts', color: sub.farbe, dash: true,  get: d => d.c[state.chartSub][1]}
+    ];
+    yLab = 'Konzentration (mM)';
+  }
+  const t1 = data[data.length - 1].t, t0 = Math.max(0, t1 - 60), span = Math.max(1, t1 - t0);
+  let ymax = 10;
+  for (const d of data){ if (d.t < t0) continue; for (const s of series) ymax = Math.max(ymax, s.get(d)); }
+  ymax *= 1.15;
+  const X = t => m.l + (t - t0) / span * (W - m.l - m.r);
+  const Y = v => H - m.b - (v / ymax) * (H - m.t - m.b);
+  // Gitter + Beschriftung
+  cctx.lineWidth = 1; cctx.font = '11px sans-serif';
+  cctx.strokeStyle = '#e3ebf2'; cctx.fillStyle = '#7d92a5';
+  for (let i = 0; i <= 4; i++){
+    const v = ymax * i / 4, y = Y(v);
+    cctx.beginPath(); cctx.moveTo(m.l, y); cctx.lineTo(W - m.r, y); cctx.stroke();
+    cctx.textAlign = 'right'; cctx.textBaseline = 'middle';
+    cctx.fillText(fmt0(v), m.l - 6, y);
+  }
+  cctx.textAlign = 'center'; cctx.textBaseline = 'top';
+  for (let t = Math.ceil(t0 / 10) * 10; t <= t1; t += 10){
+    const x = X(t);
+    cctx.beginPath(); cctx.moveTo(x, H - m.b); cctx.lineTo(x, H - m.b + 4); cctx.stroke();
+    cctx.fillText(t.toFixed(0) + ' s', x, H - m.b + 6);
+  }
+  cctx.save(); cctx.translate(12, H / 2); cctx.rotate(-Math.PI / 2);
+  cctx.textAlign = 'center'; cctx.fillText(yLab, 0, 0); cctx.restore();
+  // Kurven
+  for (const s of series){
+    cctx.strokeStyle = s.color; cctx.lineWidth = 2; cctx.setLineDash(s.dash ? [6, 4] : []);
+    cctx.beginPath();
+    let first = true;
+    for (const d of data){
+      if (d.t < t0) continue;
+      const x = X(d.t), y = Y(s.get(d));
+      if (first){ cctx.moveTo(x, y); first = false; } else cctx.lineTo(x, y);
+    }
+    cctx.stroke(); cctx.setLineDash([]);
+  }
+  // Legende
+  let lx = m.l + 8;
+  cctx.font = '12px sans-serif'; cctx.textAlign = 'left'; cctx.textBaseline = 'middle';
+  for (const s of series){
+    cctx.strokeStyle = s.color; cctx.lineWidth = 2; cctx.setLineDash(s.dash ? [6, 4] : []);
+    cctx.beginPath(); cctx.moveTo(lx, m.t + 2); cctx.lineTo(lx + 18, m.t + 2); cctx.stroke(); cctx.setLineDash([]);
+    cctx.fillStyle = '#33475c';
+    cctx.fillText(s.label, lx + 22, m.t + 2);
+    lx += 22 + cctx.measureText(s.label).width + 14;
+  }
+}
+
+/* ---------------- Oberfläche: Messwerte, Chips, Feedback ---------------- */
+function updateReadout(){
+  let html = '';
+  for (const sub of SUBS){
+    html += '<tr><td><span class="dot" style="background:' + sub.farbe + '"></span> ' + sub.name +
+            ' <small>' + sub.formel + '</small></td><td class="num">' + fmt0(conc('L', sub.id)) +
+            ' mM</td><td class="num">' + fmt0(conc('R', sub.id)) + ' mM</td><td>' +
+            (sub.permeabel ? 'ja' : 'nein') + '</td></tr>';
+  }
+  html += '<tr class="sum"><td>Effektive Osmolarität (nur impermeable Teilchen)</td><td class="num">' +
+          fmt0(effOsm('L')) + '</td><td class="num">' + fmt0(effOsm('R')) + '</td><td></td></tr>';
+  html += '<tr class="sum"><td>Volumen</td><td class="num">' + fmt0(state.V.L) + ' mL</td><td class="num">' +
+          fmt0(state.V.R) + ' mL</td><td></td></tr>';
+  $('#readout-body').innerHTML = html;
+
+  const eL = effOsm('L'), eR = effOsm('R');
+  let ton;
+  if (Math.abs(eL - eR) < 3) ton = 'Beide Seiten sind zueinander isotonisch wirksam (gleiche Osmolarität durch impermeable Teilchen).';
+  else ton = (eL > eR ? 'Links' : 'Rechts') + ' ist hypertonic zu ' + (eL > eR ? 'rechts' : 'links') +
+             ' – Wasser wird netto dorthin fließen.';
+  $('#tonicity').textContent = ton;
+}
+function updateChips(){
+  const gL = conc('L', 'glycerol'), gR = conc('R', 'glycerol');
+  const still = Math.abs(state.Jw) <= 0.02 && Math.abs(gL - gR) <= 2;
+  const chips = ['⏱️ ' + state.t.toFixed(1) + ' s', '🌡️ ' + state.tempC + ' °C'];
+  if (Math.abs(state.Jw) > 0.03)
+    chips.push('💧 Wasser: ' + (state.Jw > 0 ? 'links → rechts' : 'rechts → links') + ' (' + Math.abs(state.Jw).toFixed(1) + ' mL/s)');
+  else chips.push('💧 kein Wasser-Nettofluss');
+  if (Math.abs(gL - gR) > 2)
+    chips.push('🟢 Glycerin: Diffusion aktiv (' + fmt0(Math.abs(gL - gR)) + ' mM Gefälle)');
+  else chips.push('🟢 Glycerin im Gleichgewicht');
+  if (still) chips.push('<span class="chip ok">⚖️ Gleichgewicht erreicht</span>');
+  $('#chips').innerHTML = chips.map(c => '<span class="chip">' + c + '</span>').join('');
+}
+function updateFeedback(){
+  const eL = effOsm('L'), eR = effOsm('R');
+  const gL = conc('L', 'glycerol'), gR = conc('R', 'glycerol');
+  let txt;
+  if (Math.abs(state.Jw) > 0.05){
+    const to = state.Jw > 0 ? 'rechts' : 'links';
+    const cHi = state.Jw > 0 ? eR : eL, cLo = state.Jw > 0 ? eL : eR;
+    txt = 'Osmose: Wasser fließt von ' + (state.Jw > 0 ? 'links' : 'rechts') + ' nach ' + to +
+          ', weil dort mehr osmotisch wirksame (nicht durchlässige) Teilchen gelöst sind (' +
+          fmt0(cHi) + ' mM vs. ' + fmt0(cLo) + ' mM). Der Wasserstand passt sich an.';
+  } else if (Math.abs(gL - gR) > 4){
+    txt = 'Diffusion: Glycerin wandert von ' + (gL > gR ? 'links' : 'rechts') + ' zur Angleichung – aktuell ' +
+          fmt0(gL) + ' mM vs. ' + fmt0(gR) + ' mM. Wasser bleibt davon ungestört (Glycerin ist permeabel und baut keinen dauerhaften osmotischen Gradienten auf).';
+  } else if (Math.abs(state.Jw) <= 0.02 && Math.abs(gL - gR) <= 2){
+    txt = 'Gleichgewicht: Keine Nettoflüsse mehr. Die Teilchen bewegen sich weiter zufällig (Brownsche Molekularbewegung) – ein dynamisches Gleichgewicht.';
+  } else {
+    txt = 'Das System stellt sich ein – beobachte Teilchen, Spiegel und Messwerte.';
+  }
+  $('#feedback').textContent = txt;
+}
+
+/* ---------------- Steuerung ---------------- */
+const PRESETS = {
+  gly:  {glycerol: [200, 0],   glucose: [0, 0],     na: [0, 0],   cl: [0, 0]},
+  ose:  {glycerol: [0, 0],     glucose: [0, 250],   na: [0, 0],   cl: [0, 0]},
+  salz: {glycerol: [0, 0],     glucose: [0, 0],     na: [150, 0], cl: [150, 0]},
+  iso:  {glycerol: [0, 0],     glucose: [150, 150], na: [0, 0],   cl: [0, 0]},
+  mix:  {glycerol: [150, 0],   glucose: [0, 200],   na: [0, 50],  cl: [0, 50]},
+  zero: {glycerol: [0, 0],     glucose: [0, 0],     na: [0, 0],   cl: [0, 0]}
+};
+function fullReset(){
+  state.V = {L: V0, R: V0};
+  for (const side of ['L', 'R']){
+    for (const sub of SUBS){
+      const c = +$('#sl-' + sub.id + '-' + side).value;
+      state.n[side][sub.id] = c * state.V[side] / 1000;
+      state.parts[side][sub.id] = [];
+    }
+    state.water[side] = [];
+  }
+  state.chart = []; state.t = 0; state.Jw = 0; state.waterAcc = 0;
+}
+document.querySelectorAll('input[type=range][data-sub]').forEach(el => {
+  el.addEventListener('input', () => {
+    const sub = el.dataset.sub, side = el.dataset.side, c = +el.value;
+    $('#out-' + sub + '-' + side).textContent = c + ' mM';
+    state.n[side][sub] = c * state.V[side] / 1000; // live übernehmen
+  });
+});
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    for (const sub of SUBS){
+      for (const side of ['L', 'R']){
+        const v = p[sub.id][side === 'L' ? 0 : 1];
+        $('#sl-' + sub.id + '-' + side).value = v;
+        $('#out-' + sub.id + '-' + side).textContent = v + ' mM';
+      }
+    }
+    fullReset();
+  });
+});
+const btnPlay = $('#btn-play');
+btnPlay.addEventListener('click', () => {
+  state.running = !state.running;
+  btnPlay.textContent = state.running ? '⏸ Pause' : '▶ Weiter';
+  btnPlay.setAttribute('aria-pressed', String(!state.running));
+});
+$('#btn-reset').addEventListener('click', fullReset);
+document.querySelectorAll('[data-speed]').forEach(b => {
+  b.addEventListener('click', () => {
+    state.geschw = +b.dataset.speed;
+    document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+document.querySelectorAll('[data-csub]').forEach(b => {
+  b.addEventListener('click', () => {
+    state.chartSub = b.dataset.csub;
+    document.querySelectorAll('[data-csub]').forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+const slTemp = $('#sl-temp');
+slTemp.addEventListener('input', () => {
+  state.tempC = +slTemp.value;
+  $('#out-temp').textContent = state.tempC + ' °C';
+});
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){
+    e.preventDefault(); btnPlay.click();
+  }
+});
+
+/* ---------------- Hauptschleife ---------------- */
+let lastTs = performance.now(), uiAcc = 0, sampleAcc = 0;
+function frame(now){
+  const dtReal = Math.min(0.05, (now - lastTs) / 1000) || 0;
+  lastTs = now;
+  if (state.running){
+    const dtSim = dtReal * state.geschw;
+    const steps = clamp(Math.ceil(dtSim / 0.02), 1, 8);
+    for (let i = 0; i < steps; i++) stepODE(dtSim / steps);
+    updateParticles(dtSim);
+    sampleAcc += dtSim;
+    if (sampleAcc >= 0.25){ sampleAcc = 0; pushSample(); }
+  }
+  drawAll();
+  drawChart();
+  uiAcc += dtReal;
+  if (uiAcc > 0.2){ uiAcc = 0; updateReadout(); updateChips(); updateFeedback(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- Start ---------------- */
+function init(){
+  for (const side of ['L', 'R']){
+    for (const sub of SUBS) state.parts[side][sub.id] = [];
+    state.water[side] = [];
+  }
+  fullReset();
+  fitCanvas(cv, 900, 520);
+  fitCanvas(chartCv, 620, 230);
+  window.addEventListener('resize', () => { fitCanvas(cv, 900, 520); fitCanvas(chartCv, 620, 230); });
+  updateReadout(); updateChips(); updateFeedback();
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+</body>
+</html>
