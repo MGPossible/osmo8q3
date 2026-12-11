@@ -13,16 +13,21 @@ ohne externe Abhängigkeiten. Damit eignet sie sich perfekt für **GitHub Pages*
 
 ## Features
 
+- **Startet mit alles auf 0** – leeres System als Ausgangspunkt für eigene Experimente
 - **Konzentration pro Seite einstellbar** (Regler, 0–300 mM, wird sofort übernommen – auch mitten im Lauf)
 - **Permeable Stoffe:** Wasser (H₂O), Glycerin (C₃H₈O₃) – diffundieren durch die Membran
-- **Impermeable Stoffe:** Glucose (C₆H₁₂O₆), Na⁺, Cl⁻ – werden von der Membran abgeprallt
+- **Impermeable Stoffe:** Glucose (C₆H₁₂O₆) und **Salz (NaCl)** – zusammengefasst als ein Regler,
+  weil NaCl in Na⁺ + Cl⁻ dissoziiert (2 Teilchen pro Formeleinheit, osmotisch doppelt wirksam);
+  Teilchen werden als Ionenpaar (rot/violett) gezeichnet
+- **Membran-Schalter:** Membran einsetzen oder entfernen – ohne Membran entsteht ein freier
+  Diffusionsraum: alle Stoffe mischen sich, die Wasserstände gleichen sich aus (keine Osmose)
 - **Osmose-Dynamik:** Wasserfluss proportional zum osmotischen Gefälle, sichtbare Änderung der Wasserstände,
   hydrostatischer Ausgleich, Gleichgewichtserkennung
 - **Animierte Teilchen** mit Brownscher Bewegung, Membran mit abprallenden/passierenden Teilchen,
   Flusspfeil für den Wassernettofluss
 - **Messwertetabelle** (Konzentrationen, effektive Osmolarität, Volumina, Tonicität)
-- **Zeitdiagramm** wählbar für jeden Stoff oder das Volumen
-- **Presets** für typische Experimente (Glycerin-Diffusion, Osmose mit Zucker/Salz, isotonisch, Kombination)
+- **Großes Zeitdiagramm direkt unter der Simulation** (Mitte), wählbar für jeden Stoff oder das Volumen
+- **Presets unter den Reglern** für typische Experimente (Glycerin-Diffusion, Osmose mit Zucker/Salz, isotonisch, Kombination)
 - **Temperatur- und Geschwindigkeitsregler**, Pause/Reset (Leertaste = Pause/Weiter)
 - **Erklärtexte + 5 Übungsaufgaben** für den Unterricht direkt auf der Seite
 - Responsives Layout (Desktop/Tablet/Mobil), deutschsprachige Oberfläche
@@ -62,7 +67,10 @@ Vereinfachtes Schulmodell, keine exakten Messwerte:
 - Teilchen als Punkte mit zufälliger Bewegung; keine Kanäle, Pumpen oder Aquaporine
   (in echten Membranen würde z. B. Wasser über Aquaporine viel schneller fließen).
 - Glycerin hat einen Reflektionskoeffizienten σ = 0 (permeabel → kein dauerhafter osmotischer Effekt),
-  Glucose und Ionen σ = 1 (osmotisch wirksam).
+  Glucose σ = 1 und Salz σ = 2 (Dissoziation) – osmotisch wirksam.
+- Wird eine Glycerin-Seite per Regler auf 0 gesetzt, „bleibt sie leer“: die Diffusion von der
+  anderen Seite kann nicht nachfließen ( bewusste UX-Entscheidung, damit die Angabe korrekt 0 zeigt).
+  Ohne Membran gilt diese Sperre nicht – dort mischen sich alle Stoffe frei.
 - Die hydrostatische Wirkung der Säulen ist für gute Sichtbarkeit verstärkt angesetzt.
 - Die Temperatur beschleunigt Bewegung und Flüsse quantitativ.
 

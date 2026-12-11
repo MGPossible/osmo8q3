@@ -40,6 +40,7 @@ button.primary:hover{filter:brightness(1.08)}
 .srow output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 auto}
 input[type=range]{width:100%;height:22px;accent-color:var(--accent)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 .simctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .speeds{display:inline-flex;gap:4px}
 .speeds button{padding:6px 9px}
@@ -87,11 +88,49 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
     <details class="hilfe" open>
       <summary>Kurzanleitung</summary>
       <ol>
-        <li>Wähle ein Preset oder stelle die Konzentrationen mit den Reglern ein (Werte werden sofort übernommen).</li>
-        <li>Beobachte die Teilchen im Tank: wer passiert die Membran, wer wird abgeprallt?</li>
+        <li>Stelle die Konzentrationen mit den Reglern ein (Werte werden sofort übernommen) oder nutze die Presets unter den Reglern.</li>
+        <li>Beobachte die Teilchen im Tank: wer passiert die Membran, wer wird abgeprallt? Über den Schalter „Membran“ entsteht ein freier Diffusionsraum.</li>
         <li>Vergleiche Messwerte und Diagramm – ändere etwas und schaue neu.</li>
       </ol>
     </details>
+
+    <div class="sidebox">
+      <h3>Links (Kompartiment A)</h3>
+      <div class="srow">
+        <label for="sl-glycerol-L"><span class="dot" style="background:#1f9d55"></span>Glycerin</label>
+        <input type="range" id="sl-glycerol-L" data-sub="glycerol" data-side="L" min="0" max="300" step="5" value="0" aria-label="Glycerin-Konzentration links in Millimol pro Liter">
+        <output id="out-glycerol-L">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-glucose-L"><span class="dot" style="background:#e07b18"></span>Glucose</label>
+        <input type="range" id="sl-glucose-L" data-sub="glucose" data-side="L" min="0" max="300" step="5" value="0" aria-label="Glucose-Konzentration links in Millimol pro Liter">
+        <output id="out-glucose-L">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-nacl-L"><span class="dot" style="background:linear-gradient(90deg,#d43d3d 50%,#7b4fd0 50%)"></span>Salz (NaCl)</label>
+        <input type="range" id="sl-nacl-L" data-sub="nacl" data-side="L" min="0" max="300" step="5" value="0" aria-label="Salz-Konzentration links in Millimol pro Liter">
+        <output id="out-nacl-L">0 mM</output>
+      </div>
+    </div>
+
+    <div class="sidebox">
+      <h3>Rechts (Kompartiment B)</h3>
+      <div class="srow">
+        <label for="sl-glycerol-R"><span class="dot" style="background:#1f9d55"></span>Glycerin</label>
+        <input type="range" id="sl-glycerol-R" data-sub="glycerol" data-side="R" min="0" max="300" step="5" value="0" aria-label="Glycerin-Konzentration rechts in Millimol pro Liter">
+        <output id="out-glycerol-R">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-glucose-R"><span class="dot" style="background:#e07b18"></span>Glucose</label>
+        <input type="range" id="sl-glucose-R" data-sub="glucose" data-side="R" min="0" max="300" step="5" value="0" aria-label="Glucose-Konzentration rechts in Millimol pro Liter">
+        <output id="out-glucose-R">0 mM</output>
+      </div>
+      <div class="srow">
+        <label for="sl-nacl-R"><span class="dot" style="background:linear-gradient(90deg,#d43d3d 50%,#7b4fd0 50%)"></span>Salz (NaCl)</label>
+        <input type="range" id="sl-nacl-R" data-sub="nacl" data-side="R" min="0" max="300" step="5" value="0" aria-label="Salz-Konzentration rechts in Millimol pro Liter">
+        <output id="out-nacl-R">0 mM</output>
+      </div>
+    </div>
 
     <h3>Presets</h3>
     <div class="presets">
@@ -101,54 +140,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
       <button type="button" data-preset="iso">⚖️ Isotonisch</button>
       <button type="button" data-preset="mix">🎯 Kombination</button>
       <button type="button" data-preset="zero">🚫 Alles auf 0</button>
-    </div>
-
-    <div class="sidebox">
-      <h3>Links (Kompartiment A)</h3>
-      <div class="srow">
-        <label for="sl-glycerol-L"><span class="dot" style="background:#1f9d55"></span>Glycerin <small>C₃H₈O₃</small></label>
-        <input type="range" id="sl-glycerol-L" data-sub="glycerol" data-side="L" min="0" max="300" step="5" value="150" aria-label="Glycerin-Konzentration links in Millimol pro Liter">
-        <output id="out-glycerol-L">150 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-glucose-L"><span class="dot" style="background:#e07b18"></span>Glucose <small>C₆H₁₂O₆</small></label>
-        <input type="range" id="sl-glucose-L" data-sub="glucose" data-side="L" min="0" max="300" step="5" value="0" aria-label="Glucose-Konzentration links in Millimol pro Liter">
-        <output id="out-glucose-L">0 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-na-L"><span class="dot" style="background:#d43d3d"></span>Natrium <small>Na⁺</small></label>
-        <input type="range" id="sl-na-L" data-sub="na" data-side="L" min="0" max="300" step="5" value="0" aria-label="Natrium-Ionen-Konzentration links in Millimol pro Liter">
-        <output id="out-na-L">0 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-cl-L"><span class="dot" style="background:#7b4fd0"></span>Chlorid <small>Cl⁻</small></label>
-        <input type="range" id="sl-cl-L" data-sub="cl" data-side="L" min="0" max="300" step="5" value="0" aria-label="Chlorid-Ionen-Konzentration links in Millimol pro Liter">
-        <output id="out-cl-L">0 mM</output>
-      </div>
-    </div>
-
-    <div class="sidebox">
-      <h3>Rechts (Kompartiment B)</h3>
-      <div class="srow">
-        <label for="sl-glycerol-R"><span class="dot" style="background:#1f9d55"></span>Glycerin <small>C₃H₈O₃</small></label>
-        <input type="range" id="sl-glycerol-R" data-sub="glycerol" data-side="R" min="0" max="300" step="5" value="0" aria-label="Glycerin-Konzentration rechts in Millimol pro Liter">
-        <output id="out-glycerol-R">0 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-glucose-R"><span class="dot" style="background:#e07b18"></span>Glucose <small>C₆H₁₂O₆</small></label>
-        <input type="range" id="sl-glucose-R" data-sub="glucose" data-side="R" min="0" max="300" step="5" value="200" aria-label="Glucose-Konzentration rechts in Millimol pro Liter">
-        <output id="out-glucose-R">200 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-na-R"><span class="dot" style="background:#d43d3d"></span>Natrium <small>Na⁺</small></label>
-        <input type="range" id="sl-na-R" data-sub="na" data-side="R" min="0" max="300" step="5" value="0" aria-label="Natrium-Ionen-Konzentration rechts in Millimol pro Liter">
-        <output id="out-na-R">0 mM</output>
-      </div>
-      <div class="srow">
-        <label for="sl-cl-R"><span class="dot" style="background:#7b4fd0"></span>Chlorid <small>Cl⁻</small></label>
-        <input type="range" id="sl-cl-R" data-sub="cl" data-side="R" min="0" max="300" step="5" value="0" aria-label="Chlorid-Ionen-Konzentration rechts in Millimol pro Liter">
-        <output id="out-cl-R">0 mM</output>
-      </div>
     </div>
 
     <h3>Simulation</h3>
@@ -166,6 +157,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
         <input type="range" id="sl-temp" min="4" max="40" step="1" value="22" aria-label="Temperatur in Grad Celsius">
         <output id="out-temp">22 °C</output>
       </span>
+      <span class="temprow">
+        <label for="chk-membran">🧱 Membran</label>
+        <input type="checkbox" id="chk-membran" checked aria-label="Membran einsetzen; abgewählt entsteht ein freier Diffusionsraum ohne Barriere">
+        <output id="out-membran">eingesetzt</output>
+      </span>
     </div>
 
     <h3>Legende</h3>
@@ -173,8 +169,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
       <li><span class="dot" style="background:#5aa9e8"></span> Wasser (H₂O) <span class="badge perm">permeabel</span></li>
       <li><span class="dot" style="background:#1f9d55"></span> Glycerin <span class="badge perm">permeabel</span></li>
       <li><span class="dot" style="background:#e07b18"></span> Glucose (Zucker) <span class="badge imperm">impermeabel</span></li>
-      <li><span class="dot" style="background:#d43d3d"></span> Na⁺ <span class="badge imperm">impermeabel</span></li>
-      <li><span class="dot" style="background:#7b4fd0"></span> Cl⁻ <span class="badge imperm">impermeabel</span></li>
+      <li><span class="dot" style="background:linear-gradient(90deg,#d43d3d 50%,#7b4fd0 50%)"></span> Salz (NaCl → Na⁺ + Cl⁻) <span class="badge imperm">impermeabel</span></li>
     </ul>
   </section>
 
@@ -186,11 +181,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
     </div>
     <div id="chips" class="chips"></div>
     <p id="feedback" aria-live="polite"></p>
+
+    <h2 class="mt">3 · Diagramm</h2>
+    <div class="csubs" role="group" aria-label="Auswahl für das Diagramm">
+      <button type="button" data-csub="glycerol" class="active">Glycerin</button>
+      <button type="button" data-csub="glucose">Glucose</button>
+      <button type="button" data-csub="nacl">Salz (NaCl)</button>
+      <button type="button" data-csub="dv">Volumen / Wasserstand</button>
+    </div>
+    <canvas id="chart" width="900" height="320" role="img" aria-label="Zeitverlauf der Konzentrationen beider Kompartimente"></canvas>
   </section>
 
   <!-- ================= Daten & Erklärung ================= -->
   <section class="panel" id="panel-data" aria-label="Messwerte und Erklärungen">
-    <h2>2 · Messwerte</h2>
+    <h2>4 · Messwerte</h2>
     <table aria-label="Aktuelle Konzentrationen beider Kompartimente">
       <thead>
         <tr><th>Stoff</th><th class="num">Links</th><th class="num">Rechts</th><th>Permeabel?</th></tr>
@@ -199,17 +203,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 26px
     </table>
     <p id="tonicity" class="ton"></p>
 
-    <h2 class="mt">3 · Diagramm</h2>
-    <div class="csubs" role="group" aria-label="Auswahl für das Diagramm">
-      <button type="button" data-csub="glycerol" class="active">Glycerin</button>
-      <button type="button" data-csub="glucose">Glucose</button>
-      <button type="button" data-csub="na">Na⁺</button>
-      <button type="button" data-csub="cl">Cl⁻</button>
-      <button type="button" data-csub="dv">Volumen / Wasserstand</button>
-    </div>
-    <canvas id="chart" width="620" height="230" role="img" aria-label="Zeitverlauf der Konzentrationen beider Kompartimente"></canvas>
-
-    <h2 class="mt">4 · Hintergrund &amp; Übungen</h2>
+    <h2 class="mt">5 · Hintergrund &amp; Übungen</h2>
     <details class="info">
       <summary>Was ist Diffusion?</summary>
       <p>Alle Teilchen in einer Flüssigkeit besitzen durch die Wärme stets zufällige Bewegungsenergie (Brownsche Molekularbewegung).
@@ -297,10 +291,9 @@ const fmt0 = v => v.toLocaleString('de-DE', {maximumFractionDigits: 0});
 
 /* ---------------- Teilchen-Sorten ---------------- */
 const SUBS = [
-  {id:'glycerol', name:'Glycerin',  formel:'C₃H₈O₃',  permeabel:true,  sigma:0, farbe:'#1f9d55', r:5,   max:150},
-  {id:'glucose',  name:'Glucose',   formel:'C₆H₁₂O₆', permeabel:false, sigma:1, farbe:'#e07b18', r:6.5, max:150},
-  {id:'na',       name:'Natrium',   formel:'Na⁺',     permeabel:false, sigma:1, farbe:'#d43d3d', r:4,   max:150, laed:'+'},
-  {id:'cl',       name:'Chlorid',   formel:'Cl⁻',     permeabel:false, sigma:1, farbe:'#7b4fd0', r:4,   max:150, laed:'−'}
+  {id:'glycerol', name:'Glycerin',     formel:'',                        permeabel:true,  sigma:0, farbe:'#1f9d55', r:5,   max:150},
+  {id:'glucose',  name:'Glucose',      formel:'',                        permeabel:false, sigma:1, farbe:'#e07b18', r:6.5, max:150},
+  {id:'nacl',     name:'Salz (NaCl)',  formel:'→ Na⁺ + Cl⁻ (2 Teilchen)', permeabel:false, sigma:2, farbe:'#c04a69', r:4,  max:150, paar:true}
 ];
 const SUB_BY_ID = {};
 SUBS.forEach(s => SUB_BY_ID[s.id] = s);
@@ -316,6 +309,8 @@ const P_CROSS = 0.35;                      // Glycerin: Durchgangswahrscheinlich
 /* ---------------- Zustand ---------------- */
 const state = {
   t: 0, running: true, geschw: 1, tempC: 22,
+  membran: true,                      // Membran einsetzen/entfernen (freier Diffusionsraum)
+  hold: {L: false, R: false},         // Seite wurde auf Glycerin 0 gesetzt -> kein Nachfluss
   V: {L: V0, R: V0},                 // Volumina [mL]
   n: {L: {}, R: {}},                 // Stoffmengen [mmol] je Substanz
   parts: {L: {}, R: {}},             // dargestellte Teilchen
@@ -335,28 +330,47 @@ function stepODE(dt){
   const cL = {}, cR = {};
   for (const s of SUBS){ cL[s.id] = conc('L', s.id); cR[s.id] = conc('R', s.id); }
 
-  // Osmotischer Antrieb: Wasser fließt zur Seite mit mehr nicht-permeablen Teilchen,
-  // dem entgegen wirkt der hydrostatische Druck aus dem Spiegelhöhenunterschied.
-  const dEff = (cR.glucose + cR.na + cR.cl) - (cL.glucose + cL.na + cL.cl);
-  const dV   = state.V.R - state.V.L;
-  const drive = dEff - HYDRO * dV;
-  let dVt = LP_A * tf * drive * dt;
+  let dVt;
+  if (state.membran){
+    // Osmotischer Antrieb: Wasser fließt zur Seite mit mehr nicht-permeablen Teilchen
+    // (NaCl zählt wegen Dissoziation doppelt), dem entgegen wirkt der hydrostatische Druck.
+    const dEff = (cR.glucose + 2 * cR.nacl) - (cL.glucose + 2 * cL.nacl);
+    const dV   = state.V.R - state.V.L;
+    const drive = dEff - HYDRO * dV;
+    dVt = LP_A * tf * drive * dt;
+  } else {
+    // Ohne Membran: kein osmotischer Sog, die Wasserstände gleichen sich aus.
+    dVt = -0.25 * (state.V.R - state.V.L) * dt;
+  }
   if (state.V.R + dVt > VMAX) dVt = VMAX - state.V.R;   // Überlauf verhindern
   if (state.V.L - dVt < VMIN) dVt = VMIN - state.V.L;   // Mindestvolumen
   state.V.L -= dVt; state.V.R += dVt;
   state.Jw = dt > 0 ? dVt / dt : 0;                     // >0 = Fluss von links nach rechts
 
-  // Glycerin diffundiert (beide Richtungen, netto nach dem Gefälle)
+  // Diffusion: permeable Stoffe durch die Membran; ohne Membran alle Stoffe frei.
   // (c in mM -> /1000 für mmol/mL, damit G_GLY als mL/s wirkt)
-  const dG = G_GLY * tf * (cL.glycerol - cR.glycerol) * dt / 1000;
-  state.n.L.glycerol = Math.max(0, state.n.L.glycerol - dG);
-  state.n.R.glycerol += dG;
+  for (const s of SUBS){
+    if (s.permeabel || !state.membran){
+      let dG = G_GLY * tf * (cL[s.id] - cR[s.id]) * dt / 1000;
+      if (s.id === 'glycerol' && state.membran){
+        if (state.hold.L && dG < 0) dG = 0;  // auf 0 gesetzte Seite bleibt leer
+        if (state.hold.R && dG > 0) dG = 0;
+      }
+      state.n.L[s.id] = Math.max(0, state.n.L[s.id] - dG);
+      state.n.R[s.id] += dG;
+    }
+  }
 
   state.t += dt;
 }
 
 /* ---------------- Teilchen ---------------- */
 function sideRect(side){
+  if (!state.membran){
+    // freier Diffusionsraum: x über den ganzen Tank, y bis zur höheren Wasseroberfläche
+    const surf = Math.min(surfaceY('L'), surfaceY('R'));
+    return {xMin: TANK.x0 + 3, xMax: TANK.x1 - 3, yMin: surf + 3, yMax: TANK.y1 - 3};
+  }
   const surf = surfaceY(side);
   return {
     xMin: side === 'L' ? TANK.x0 + 3 : TANK.mx + TANK.hs + 3,
@@ -394,8 +408,10 @@ function moveParticle(p, side, subId, rect, dt, tf){
   if (p.flash > 0) p.flash -= dt;
   if (p.x < rect.xMin){ p.x = rect.xMin; p.vx = Math.abs(p.vx); }
   else if (p.x > rect.xMax){
-    const sub = subId ? SUB_BY_ID[subId] : null;
-    if (sub && sub.permeabel && Math.random() < P_CROSS){ crossMembrane(p, side, side === 'L' ? 'R' : 'L', subId); return; }
+    if (state.membran){
+      const sub = subId ? SUB_BY_ID[subId] : null;
+      if (sub && sub.permeabel && Math.random() < P_CROSS){ crossMembrane(p, side, side === 'L' ? 'R' : 'L', subId); return; }
+    }
     p.x = rect.xMax; p.vx = -Math.abs(p.vx);
   }
   if (p.y < rect.yMin){ p.y = rect.yMin; p.vy = Math.abs(p.vy); }
@@ -460,6 +476,7 @@ function fitCanvas(canvas, cssW, cssH){
 }
 
 function drawMembrane(){
+  if (!state.membran) return;
   const {mx, hs, y0, y1} = TANK;
   ctx.fillStyle = 'rgba(224,120,140,0.10)';
   ctx.fillRect(mx - hs - 4, y0 - 10, (hs + 4) * 2, y1 - y0 + 10);
@@ -471,28 +488,39 @@ function drawMembrane(){
     ctx.beginPath(); ctx.arc(mx + 7, y, 4, 0, 7); ctx.fill();
   }
 }
-function drawSideParticles(side){
+function drawSideParticles(side, filter){
   ctx.fillStyle = 'rgba(90,169,232,0.35)';
-  for (const p of state.water[side]){ ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); }
+  for (const p of state.water[side]){
+    if (filter && !filter(p)) continue;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill();
+  }
   for (const sub of SUBS){
     const arr = state.parts[side][sub.id];
     for (const p of arr){
+      if (filter && !filter(p)) continue;
       if (p.flash > 0){
         ctx.globalAlpha = clamp(p.flash, 0, 1);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(p.x, p.y, sub.r + 3, 0, 7); ctx.fill();
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = sub.farbe;
-      ctx.beginPath(); ctx.arc(p.x, p.y, sub.r, 0, 7); ctx.fill();
-      if (sub.id === 'glucose'){
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(p.x, p.y, sub.r - 2, 0, 7); ctx.stroke();
-      }
-      if (sub.laed){
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sub.laed, p.x, p.y + 0.5);
+      if (sub.paar){
+        // NaCl-Partikel als Ionenpaar: Na⁺ (rot, +) und Cl⁻ (violett, −)
+        ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#d43d3d';
+        ctx.beginPath(); ctx.arc(p.x - 3, p.y, 3.4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#7b4fd0';
+        ctx.beginPath(); ctx.arc(p.x + 3, p.y, 3.4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText('+', p.x - 3, p.y + 0.5);
+        ctx.fillText('−', p.x + 3, p.y + 0.5);
+      } else {
+        ctx.fillStyle = sub.farbe;
+        ctx.beginPath(); ctx.arc(p.x, p.y, sub.r, 0, 7); ctx.fill();
+        if (sub.id === 'glucose'){
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, sub.r - 2, 0, 7); ctx.stroke();
+        }
       }
     }
   }
@@ -517,8 +545,13 @@ function drawLabels(){
   ctx.fillText('Kompartiment A – links', (TANK.x0 + TANK.mx) / 2, 28);
   ctx.fillText('Kompartiment B – rechts', (TANK.mx + TANK.x1) / 2, 28);
   ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#5b7186';
-  ctx.fillText(fmt0(effOsm('L')) + ' mOsm osmotisch wirksam', (TANK.x0 + TANK.mx) / 2, 46);
-  ctx.fillText(fmt0(effOsm('R')) + ' mOsm osmotisch wirksam', (TANK.mx + TANK.x1) / 2, 46);
+  if (state.membran){
+    ctx.fillText(fmt0(effOsm('L')) + ' mOsm osmotisch wirksam', (TANK.x0 + TANK.mx) / 2, 46);
+    ctx.fillText(fmt0(effOsm('R')) + ' mOsm osmotisch wirksam', (TANK.mx + TANK.x1) / 2, 46);
+  } else {
+    ctx.fillText('Membran entfernt – freier Diffusionsraum', (TANK.x0 + TANK.mx) / 2, 46);
+    ctx.fillText('alle Teilchen mischen sich', (TANK.mx + TANK.x1) / 2, 46);
+  }
   // Volumen-Anzeigen an den Spiegeln
   ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#2c5d8f';
   const sL = surfaceY('L'), sR = surfaceY('R');
@@ -532,8 +565,8 @@ function drawAll(){
   // Flüssigkeit
   for (const side of ['L', 'R']){
     const surf = surfaceY(side);
-    const x = side === 'L' ? TANK.x0 : TANK.mx + TANK.hs;
-    const w = side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs);
+    const x = state.membran ? (side === 'L' ? TANK.x0 : TANK.mx + TANK.hs) : (side === 'L' ? TANK.x0 : TANK.mx);
+    const w = state.membran ? (side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs)) : (side === 'L' ? TANK.mx - TANK.x0 : TANK.x1 - TANK.mx);
     const g = ctx.createLinearGradient(0, surf, 0, TANK.y1);
     g.addColorStop(0, 'rgba(64,156,235,0.30)');
     g.addColorStop(1, 'rgba(64,156,235,0.10)');
@@ -543,14 +576,16 @@ function drawAll(){
     ctx.beginPath(); ctx.moveTo(x, surf); ctx.lineTo(x + w, surf); ctx.stroke();
   }
   drawMembrane();
-  // Teilchen (geclippt auf die Flüssigkeitsspalte der jeweiligen Seite)
+  // Teilchen (geclippt auf die Flüssigkeitsspalte; ohne Membran nach Position aus beiden Arrays)
   for (const side of ['L', 'R']){
     const surf = surfaceY(side);
-    const x = side === 'L' ? TANK.x0 : TANK.mx + TANK.hs;
-    const w = side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs);
+    const x = state.membran ? (side === 'L' ? TANK.x0 : TANK.mx + TANK.hs) : (side === 'L' ? TANK.x0 : TANK.mx);
+    const w = state.membran ? (side === 'L' ? TANK.mx - TANK.hs - TANK.x0 : TANK.x1 - (TANK.mx + TANK.hs)) : (side === 'L' ? TANK.mx - TANK.x0 : TANK.x1 - TANK.mx);
     ctx.save();
     ctx.beginPath(); ctx.rect(x, surf, w, TANK.y1 - surf); ctx.clip();
-    drawSideParticles(side);
+    const srcs = state.membran ? [side] : ['L', 'R'];
+    const inLiquid = p => p.x >= x && p.x <= x + w && p.y >= surf;
+    for (const src of srcs) drawSideParticles(src, state.membran ? null : inLiquid);
     ctx.restore();
   }
   ctx.strokeStyle = '#27455f'; ctx.lineWidth = 3;
@@ -567,9 +602,9 @@ function pushSample(){
   if (state.chart.length > 520) state.chart.shift();
 }
 function drawChart(){
-  const W = 620, H = 230;
+  const W = 900, H = 320;
   cctx.clearRect(0, 0, W, H);
-  const m = {l: 48, r: 12, t: 16, b: 26};
+  const m = {l: 56, r: 16, t: 18, b: 30};
   const data = state.chart;
   if (data.length < 2){
     cctx.fillStyle = '#8aa0b4'; cctx.font = '13px sans-serif';
@@ -644,7 +679,7 @@ function updateReadout(){
   let html = '';
   for (const sub of SUBS){
     html += '<tr><td><span class="dot" style="background:' + sub.farbe + '"></span> ' + sub.name +
-            ' <small>' + sub.formel + '</small></td><td class="num">' + fmt0(conc('L', sub.id)) +
+            (sub.formel ? ' <small>' + sub.formel + '</small>' : '') + '</td><td class="num">' + fmt0(conc('L', sub.id)) +
             ' mM</td><td class="num">' + fmt0(conc('R', sub.id)) + ' mM</td><td>' +
             (sub.permeabel ? 'ja' : 'nein') + '</td></tr>';
   }
@@ -656,7 +691,8 @@ function updateReadout(){
 
   const eL = effOsm('L'), eR = effOsm('R');
   let ton;
-  if (Math.abs(eL - eR) < 3) ton = 'Beide Seiten sind zueinander isotonisch wirksam (gleiche Osmolarität durch impermeable Teilchen).';
+  if (!state.membran) ton = 'Membran entfernt: keine semipermeable Barriere, keine Osmose – alle Stoffe mischen sich frei.';
+  else if (Math.abs(eL - eR) < 3) ton = 'Beide Seiten sind zueinander isotonisch wirksam (gleiche Osmolarität durch impermeable Teilchen).';
   else {
     const hi = eL > eR ? 'Links' : 'Rechts', lo = eL > eR ? 'rechts' : 'links';
     if (Math.abs(state.Jw) > 0.05) ton = hi + ' ist hypertonic zu ' + lo + ' – Wasser fließt netto dorthin.';
@@ -668,6 +704,7 @@ function updateChips(){
   const gL = conc('L', 'glycerol'), gR = conc('R', 'glycerol');
   const still = Math.abs(state.Jw) <= 0.02 && Math.abs(gL - gR) <= 2;
   const chips = ['⏱️ ' + state.t.toFixed(1) + ' s', '🌡️ ' + state.tempC + ' °C'];
+  chips.push(state.membran ? '🧱 Membran eingesetzt' : '🧱 Membran entfernt');
   if (Math.abs(state.Jw) > 0.03)
     chips.push('💧 Wasser: ' + (state.Jw > 0 ? 'links → rechts' : 'rechts → links') + ' (' + Math.abs(state.Jw).toFixed(1) + ' mL/s)');
   else chips.push('💧 kein Wasser-Nettofluss');
@@ -680,8 +717,24 @@ function updateChips(){
 function updateFeedback(){
   const eL = effOsm('L'), eR = effOsm('R');
   const gL = conc('L', 'glycerol'), gR = conc('R', 'glycerol');
+  let maxDiff = 0, maxSub = null;
+  for (const s of SUBS){
+    const d = Math.abs(conc('L', s.id) - conc('R', s.id));
+    if (d > maxDiff){ maxDiff = d; maxSub = s; }
+  }
   let txt;
-  if (Math.abs(state.Jw) > 0.05){
+  if (!state.membran){
+    if (Math.abs(state.Jw) > 0.05){
+      txt = 'Ohne Membran sind die Kompartimente verbunden: Die Wasserstände gleichen sich aus, bis sie gleich hoch sind.';
+    } else if (maxDiff > 4){
+      txt = 'Diffusion im freien Raum: ' + maxSub.name + ' wandert von ' +
+            (conc('L', maxSub.id) > conc('R', maxSub.id) ? 'links' : 'rechts') +
+            ' zur Angleichung (' + fmt0(conc('L', maxSub.id)) + ' mM vs. ' + fmt0(conc('R', maxSub.id)) +
+            ' mM), bis alles gleichmäßig verteilt ist.';
+    } else {
+      txt = 'Gleichgewicht im freien Raum: Alles gleichmäßig verteilt – die Teilchen bewegen sich weiter zufällig (Brownsche Molekularbewegung).';
+    }
+  } else if (Math.abs(state.Jw) > 0.05){
     const to = state.Jw > 0 ? 'rechts' : 'links';
     const cHi = state.Jw > 0 ? eR : eL, cLo = state.Jw > 0 ? eL : eR;
     txt = 'Osmose: Wasser fließt von ' + (state.Jw > 0 ? 'links' : 'rechts') + ' nach ' + to +
@@ -689,7 +742,8 @@ function updateFeedback(){
           fmt0(cHi) + ' mM vs. ' + fmt0(cLo) + ' mM). Der Wasserstand passt sich an.';
   } else if (Math.abs(gL - gR) > 4){
     txt = 'Diffusion: Glycerin wandert von ' + (gL > gR ? 'links' : 'rechts') + ' zur Angleichung – aktuell ' +
-          fmt0(gL) + ' mM vs. ' + fmt0(gR) + ' mM. Wasser bleibt davon ungestört (Glycerin ist permeabel und baut keinen dauerhaften osmotischen Gradienten auf).';
+          fmt0(gL) + ' mM vs. ' + fmt0(gR) + ' mM. Wasser bleibt davon ungestört (Glycerin ist permeabel und baut keinen dauerhaften osmotischen Gradienten auf).' +
+          (state.hold.L || state.hold.R ? ' Eine per Regler auf 0 gestellte Seite bleibt davon leer (kein Nachfluss).' : '');
   } else if (Math.abs(state.Jw) <= 0.02 && Math.abs(gL - gR) <= 2){
     txt = 'Gleichgewicht: Keine Nettoflüsse mehr. Die Teilchen bewegen sich weiter zufällig (Brownsche Molekularbewegung) – ein dynamisches Gleichgewicht.';
   } else {
@@ -700,15 +754,16 @@ function updateFeedback(){
 
 /* ---------------- Steuerung ---------------- */
 const PRESETS = {
-  gly:  {glycerol: [200, 0],   glucose: [0, 0],     na: [0, 0],   cl: [0, 0]},
-  ose:  {glycerol: [0, 0],     glucose: [0, 250],   na: [0, 0],   cl: [0, 0]},
-  salz: {glycerol: [0, 0],     glucose: [0, 0],     na: [150, 0], cl: [150, 0]},
-  iso:  {glycerol: [0, 0],     glucose: [150, 150], na: [0, 0],   cl: [0, 0]},
-  mix:  {glycerol: [150, 0],   glucose: [0, 200],   na: [0, 50],  cl: [0, 50]},
-  zero: {glycerol: [0, 0],     glucose: [0, 0],     na: [0, 0],   cl: [0, 0]}
+  gly:  {glycerol: [200, 0],   glucose: [0, 0],     nacl: [0, 0]},
+  ose:  {glycerol: [0, 0],     glucose: [0, 250],   nacl: [0, 0]},
+  salz: {glycerol: [0, 0],     glucose: [0, 0],     nacl: [150, 0]},
+  iso:  {glycerol: [0, 0],     glucose: [150, 150], nacl: [0, 0]},
+  mix:  {glycerol: [150, 0],   glucose: [0, 200],   nacl: [0, 50]},
+  zero: {glycerol: [0, 0],     glucose: [0, 0],     nacl: [0, 0]}
 };
 function fullReset(){
   state.V = {L: V0, R: V0};
+  state.hold = {L: false, R: false};
   for (const side of ['L', 'R']){
     for (const sub of SUBS){
       const c = +$('#sl-' + sub.id + '-' + side).value;
@@ -724,6 +779,8 @@ document.querySelectorAll('input[type=range][data-sub]').forEach(el => {
     const sub = el.dataset.sub, side = el.dataset.side, c = +el.value;
     $('#out-' + sub + '-' + side).textContent = c + ' mM';
     state.n[side][sub] = c * state.V[side] / 1000; // live übernehmen
+    // Glycerin auf 0 gesetzt => Seite bleibt leer (kein Nachfluss durch Diffusion)
+    if (sub === 'glycerol') state.hold[side] = (c === 0);
   });
 });
 document.querySelectorAll('[data-preset]').forEach(btn => {
@@ -763,6 +820,11 @@ slTemp.addEventListener('input', () => {
   state.tempC = +slTemp.value;
   $('#out-temp').textContent = state.tempC + ' °C';
 });
+const chkMembran = $('#chk-membran');
+chkMembran.addEventListener('change', () => {
+  state.membran = chkMembran.checked;
+  $('#out-membran').textContent = chkMembran.checked ? 'eingesetzt' : 'entfernt';
+});
 window.addEventListener('keydown', e => {
   if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){
     e.preventDefault(); btnPlay.click();
@@ -797,8 +859,8 @@ function init(){
   }
   fullReset();
   fitCanvas(cv, 900, 520);
-  fitCanvas(chartCv, 620, 230);
-  window.addEventListener('resize', () => { fitCanvas(cv, 900, 520); fitCanvas(chartCv, 620, 230); });
+  fitCanvas(chartCv, 900, 320);
+  window.addEventListener('resize', () => { fitCanvas(cv, 900, 520); fitCanvas(chartCv, 900, 320); });
   updateReadout(); updateChips(); updateFeedback();
   requestAnimationFrame(frame);
 }
