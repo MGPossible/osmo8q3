@@ -4,4 +4,5 @@ Thumbs.db
 .DS_Store
 # Abhängigkeiten und Build-Artefakt (werden nur lokal bzw. in GitHub Actions erzeugt)
 node_modules/
-dist/package-lock.json
+dist/
+package-lock.json
